@@ -25,7 +25,7 @@
       --modal-gap: 16px;
       --card-pad: 16px;
 
-      /* ลดความสูงวงล้อเหลือ 5 x 40 = 200px เพื่อสมดุลกับฝั่งขวา */
+      /* ความสูงวงล้อ 5 x 40 = 200px สมดุลกับฝั่งขวา */
       --wheel-item-h: 40px;
       --wheel-stage-h: calc(var(--wheel-item-h) * 5);
 
@@ -224,14 +224,14 @@
       color: var(--text-warning);
     }
 
-    /* นาฬิกาหลัก: แยกช่องคงที่ให้ตัวเลขแต่ละตัวและ : มีตำแหน่งของตัวเอง ไม่ขยับเวลาเปลี่ยนเลข */
+    /* นาฬิกาหลัก: แยกช่องคงที่รายตัวและกระชับระยะห่างให้พอดี ไม่ห่างและไม่ทับกัน */
     .main-time {
       display: inline-flex;
       align-items: baseline;
       justify-content: center;
       font-family: var(--font-clock);
-      font-size: clamp(2.4rem, min(21.5vw, 44vh), 28rem);
-      font-size: clamp(2.4rem, min(21.5vw, 44dvh), 28rem);
+      font-size: clamp(2.4rem, min(22.5vw, 45vh), 29rem);
+      font-size: clamp(2.4rem, min(22.5vw, 45dvh), 29rem);
       font-weight: 700;
       line-height: 1;
       letter-spacing: 0;
@@ -241,21 +241,21 @@
     }
 
     .main-time.no-seconds {
-      font-size: clamp(3rem, min(27.5vw, 54vh), 34rem);
-      font-size: clamp(3rem, min(27.5vw, 54dvh), 34rem);
+      font-size: clamp(3rem, min(28.5vw, 55vh), 35rem);
+      font-size: clamp(3rem, min(28.5vw, 55dvh), 35rem);
     }
 
     .digit-slot {
       display: inline-block;
-      width: 0.66em;
-      flex: 0 0 0.66em;
+      width: 0.59em;
+      flex: 0 0 0.59em;
       text-align: center;
     }
 
     .colon-slot {
       display: inline-block;
-      width: 0.30em;
-      flex: 0 0 0.30em;
+      width: 0.24em;
+      flex: 0 0 0.24em;
       text-align: center;
       position: relative;
       top: -0.06em;
@@ -267,7 +267,7 @@
       font-size: 0.52em;
       font-weight: 600;
       opacity: 0.78;
-      margin-left: 0.03em;
+      margin-left: 0.01em;
     }
 
     .main-time.no-seconds .sec-group {
@@ -297,7 +297,6 @@
       transform: translateY(-10px) scale(0.92);
       transform-origin: top right;
       will-change: opacity, filter, transform;
-      /* จังหวะค่อยๆ เบลอและจางหายแบบ iOS */
       transition:
         opacity 0.64s cubic-bezier(0.32, 0.72, 0, 1),
         filter 0.64s cubic-bezier(0.32, 0.72, 0, 1),
@@ -309,7 +308,6 @@
       filter: blur(0px);
       pointer-events: auto;
       transform: translateY(0) scale(1);
-      /* จังหวะค่อยๆ ชัดขึ้นจากความเบลอแบบ iOS */
       transition:
         opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
         filter 0.42s cubic-bezier(0.22, 1, 0.36, 1),
@@ -690,7 +688,6 @@
       font-weight: 400;
     }
 
-    /* ล็อกความสูงบรรทัดล่างให้เท่ากันเป๊ะทั้งตอนแสดง "ว่าง" และตัวเลขเวลา */
     .slot-card-time {
       height: 30px;
       line-height: 30px;
@@ -940,7 +937,7 @@
 
     .wheel-item .w-digit {
       display: inline-block;
-      width: 0.64em;
+      width: 0.58em;
       text-align: center;
     }
 
@@ -1818,7 +1815,6 @@
 
       function applyThemeProgress(p, rubberOffsetPx = 0, thumbScale = 1) {
         const t = clamp01(p);
-        // ใช้ S-curve กับตัวอักษรเพื่อให้เปลี่ยนผ่านตรงกลางอย่างนุ่มนวลและอ่านชัดตลอดช่วง
         const txtT = smoothstep(0.30, 0.70, t);
         themeProgress = t;
 
@@ -1879,7 +1875,6 @@
 
         const step = (now) => {
           const u = clamp01((now - startTime) / duration);
-          // easeOutCubic นุ่มนวลแบบ iOS
           const eased = 1 - Math.pow(1 - u, 3);
           const p = lerp(fromP, targetP, eased);
           const s = lerp(startScale, 1, eased);
@@ -1935,7 +1930,6 @@
           const maxTravel = getSwitchMaxTravel();
           const rawP = dragStartProgress + dx / maxTravel;
           const clampedP = clamp01(rawP);
-          // หน่วงยืดเล็กน้อยเมื่อดันเลยขอบซ้ายหรือขวา
           const overscrollPx = rawP < 0
             ? Math.max(-4, rawP * maxTravel * 0.24)
             : rawP > 1
@@ -2767,7 +2761,6 @@
 
       // เปิด-ปิดหน้าต่างตั้งเวลา
       function openModal() {
-        // ยืนยันธีมปัจจุบันให้เรียบร้อยหากค้างอนิเมชันอยู่
         if (themeAnimRaf) applyTheme(themeProgress >= 0.5 ? 'light' : 'dark', true);
 
         const nowSec = Math.floor(Date.now() / 1000);
