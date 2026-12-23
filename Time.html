@@ -1,0 +1,2993 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000" id="themeColorMeta">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="นาฬิกาคุมสอบ">
+  <title>นาฬิกาคุมสอบ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Nunito:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sw-w: 66px;
+      --sw-h: 38px;
+      --sw-thumb: 30px;
+      --sw-pad: 3px;
+      --sw-icon: 15px;
+
+      /* ชุดระยะช่องไฟเดียวทั้งหน้าต่างตั้งเวลา */
+      --modal-pad: 22px;
+      --modal-gap: 16px;
+      --card-pad: 16px;
+
+      /* ลดความสูงวงล้อเหลือ 5 x 40 = 200px เพื่อสมดุลกับฝั่งขวา */
+      --wheel-item-h: 40px;
+      --wheel-stage-h: calc(var(--wheel-item-h) * 5);
+
+      /* ฟอนต์ขอบมน: ไอแพด/แมคใช้ SF Pro Rounded + Mitr, วินโดวส์ใช้ Nunito + Mitr */
+      --font-clock: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Mitr', system-ui, sans-serif;
+      --font-ui: 'Nunito', 'Mitr', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+    }
+
+    /* โหมดมืด — iOS 27 Liquid Glass */
+    :root,
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #000000;
+      --text-normal: #ffffff;
+      --text-warning: #fef08a;
+      --text-primary: rgba(255, 255, 255, 0.96);
+      --text-secondary: rgba(255, 255, 255, 0.66);
+      --text-tertiary: rgba(255, 255, 255, 0.42);
+
+      --glass-pill-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 100%);
+      --glass-pill-hover: linear-gradient(155deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.1) 100%);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-border-strong: rgba(255, 255, 255, 0.38);
+      --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.36), inset 0 -1px 0 rgba(255, 255, 255, 0.08), inset 1px 0 0 rgba(255, 255, 255, 0.14);
+      --glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      --btn-rim-top: rgba(255, 255, 255, 0.28);
+      --switch-track-bg: rgba(128, 128, 140, 0.22);
+
+      --modal-bg: linear-gradient(150deg, rgba(50, 54, 68, 0.6) 0%, rgba(20, 22, 28, 0.78) 58%, rgba(28, 31, 42, 0.7) 100%);
+      --modal-rim: inset 0 1.5px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(255, 255, 255, 0.08), inset 1px 0 0 rgba(255, 255, 255, 0.16);
+      --modal-shadow: 0 38px 96px rgba(0, 0, 0, 0.8), 0 0 0 0.5px rgba(255, 255, 255, 0.18);
+
+      --card-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.04) 100%);
+      --card-active-bg: linear-gradient(155deg, rgba(254, 240, 138, 0.24) 0%, rgba(255, 255, 255, 0.11) 100%);
+      --card-active-border: rgba(254, 240, 138, 0.62);
+      --card-rim: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+
+      --wheel-well: linear-gradient(180deg, rgba(0, 0, 0, 0.36) 0%, rgba(255, 255, 255, 0.03) 50%, rgba(0, 0, 0, 0.36) 100%);
+      --wheel-lens: linear-gradient(180deg, rgba(255, 255, 255, 0.19) 0%, rgba(255, 255, 255, 0.08) 100%);
+      --wheel-lens-rim: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 0 rgba(255, 255, 255, 0.12), 0 6px 20px rgba(0, 0, 0, 0.3);
+      --wheel-edit-bg: rgba(26, 30, 40, 0.94);
+      --wheel-edit-ring: rgba(52, 211, 102, 0.85);
+
+      --btn-save-bg: linear-gradient(180deg, #34d363 0%, #1da843 100%);
+      --btn-save-hover: linear-gradient(180deg, #42de70 0%, #22b84b 100%);
+      --btn-save-text: #ffffff;
+      --btn-save-rim: inset 0 1px 0 rgba(255, 255, 255, 0.44), inset 0 -1px 0 rgba(0, 0, 0, 0.14), 0 12px 28px rgba(34, 197, 94, 0.36);
+
+      --danger-text: #fca5a5;
+      --danger-hover-bg: rgba(239, 68, 68, 0.2);
+      --danger-hover-border: rgba(248, 113, 113, 0.45);
+
+      --accent-soft: #fef08a;
+      --accent-pill-bg: rgba(254, 240, 138, 0.17);
+      --accent-pill-border: rgba(254, 240, 138, 0.44);
+      --toggle-off: rgba(255, 255, 255, 0.16);
+      --toggle-on: #30d158;
+      --backdrop: rgba(0, 0, 0, 0.6);
+      --switch-thumb: linear-gradient(180deg, #ffffff 0%, #e5e7eb 100%);
+      --switch-icon-active: #18181b;
+      --switch-icon-idle: rgba(255, 255, 255, 0.54);
+      --divider: rgba(255, 255, 255, 0.1);
+      --icon-chip-bg: rgba(255, 255, 255, 0.1);
+    }
+
+    /* โหมดสว่าง — iOS 27 Liquid Glass (พื้นหลังขาวคงเดิม เปลี่ยนเฉพาะสีฟอนต์เป็นเหลืองทองเมื่อใกล้หมดเวลา) */
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #ffffff;
+      --text-normal: #111827;
+      --text-warning: #d49b00;
+      --text-primary: rgba(15, 23, 42, 0.94);
+      --text-secondary: rgba(15, 23, 42, 0.64);
+      --text-tertiary: rgba(15, 23, 42, 0.44);
+
+      --glass-pill-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.8) 0%, rgba(236, 240, 248, 0.58) 100%);
+      --glass-pill-hover: linear-gradient(155deg, rgba(255, 255, 255, 0.95) 0%, rgba(236, 240, 248, 0.78) 100%);
+      --glass-border: rgba(15, 23, 42, 0.12);
+      --glass-border-strong: rgba(15, 23, 42, 0.24);
+      --glass-rim: inset 0 1.5px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(15, 23, 42, 0.06), inset 1px 0 0 rgba(255, 255, 255, 0.7);
+      --glass-shadow: 0 12px 30px rgba(15, 23, 42, 0.11);
+      --btn-rim-top: rgba(255, 255, 255, 0.92);
+      --switch-track-bg: rgba(15, 23, 42, 0.09);
+
+      --modal-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.86) 0%, rgba(242, 245, 252, 0.78) 55%, rgba(255, 255, 255, 0.82) 100%);
+      --modal-rim: inset 0 1.5px 0 rgba(255, 255, 255, 0.98), inset 0 -1px 0 rgba(15, 23, 42, 0.08), inset 1px 0 0 rgba(255, 255, 255, 0.85);
+      --modal-shadow: 0 32px 84px rgba(15, 23, 42, 0.22), 0 0 0 0.5px rgba(15, 23, 42, 0.1);
+
+      --card-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.76) 0%, rgba(241, 245, 249, 0.52) 100%);
+      --card-active-bg: linear-gradient(155deg, rgba(254, 240, 138, 0.72) 0%, rgba(255, 255, 255, 0.88) 100%);
+      --card-active-border: rgba(180, 120, 0, 0.45);
+      --card-rim: inset 0 1px 0 rgba(255, 255, 255, 0.94);
+
+      --wheel-well: linear-gradient(180deg, rgba(15, 23, 42, 0.06) 0%, rgba(255, 255, 255, 0.48) 50%, rgba(15, 23, 42, 0.06) 100%);
+      --wheel-lens: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(241, 245, 249, 0.76) 100%);
+      --wheel-lens-rim: inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(15, 23, 42, 0.06), 0 6px 18px rgba(15, 23, 42, 0.08);
+      --wheel-edit-bg: rgba(255, 255, 255, 0.97);
+      --wheel-edit-ring: rgba(29, 168, 67, 0.74);
+
+      --btn-save-bg: linear-gradient(180deg, #30cf5a 0%, #1d9f41 100%);
+      --btn-save-hover: linear-gradient(180deg, #3ad864 0%, #22ae48 100%);
+      --btn-save-text: #ffffff;
+      --btn-save-rim: inset 0 1px 0 rgba(255, 255, 255, 0.46), inset 0 -1px 0 rgba(0, 0, 0, 0.1), 0 10px 26px rgba(29, 159, 65, 0.3);
+
+      --danger-text: #dc2626;
+      --danger-hover-bg: rgba(239, 68, 68, 0.12);
+      --danger-hover-border: rgba(220, 38, 38, 0.32);
+
+      --accent-soft: #92400e;
+      --accent-pill-bg: rgba(254, 240, 138, 0.7);
+      --accent-pill-border: rgba(180, 120, 0, 0.34);
+      --toggle-off: rgba(15, 23, 42, 0.14);
+      --toggle-on: #34c759;
+      --backdrop: rgba(15, 23, 42, 0.28);
+      --switch-thumb: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      --switch-icon-active: #d97706;
+      --switch-icon-idle: rgba(15, 23, 42, 0.45);
+      --divider: rgba(15, 23, 42, 0.09);
+      --icon-chip-bg: rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ล็อกหน้าจอไม่ให้เลื่อนขึ้นลงหรือเด้งขอบ (rubber-band) บนทั้งไอแพดและโน๊ตบุค */
+    html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+    }
+
+    body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text-normal);
+      font-family: var(--font-ui);
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      -webkit-text-size-adjust: 100%;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 0.45s ease, color 0.45s ease;
+    }
+
+    /* ปิด CSS transition ชั่วคราวระหว่างสไลด์โหมดมืด-สว่าง เพื่อความลื่นไหล 1:1 */
+    html.theme-scrubbing body,
+    html.theme-scrubbing .stage,
+    html.theme-scrubbing .theme-switch,
+    html.theme-scrubbing .switch-thumb,
+    html.theme-scrubbing .switch-thumb svg,
+    html.theme-scrubbing .switch-track-icon,
+    html.theme-scrubbing .glass-btn,
+    html.theme-scrubbing .badge-count {
+      transition: none !important;
+    }
+
+    body.idle {
+      cursor: none;
+    }
+
+    /* พื้นที่แสดงนาฬิกาหลัก — กึ่งกลางพอดีทั้งโน๊ตบุคและไอแพดแนวนอน */
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      overscroll-behavior: none;
+      padding:
+        max(20px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(20px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+      text-align: center;
+      color: var(--text-normal);
+      transition: color 0.6s ease;
+    }
+
+    /* เตือนหมดเวลา: เปลี่ยนเฉพาะสีฟอนต์ พื้นหลังไม่เปลี่ยน */
+    body.state-warning .stage {
+      color: var(--text-warning);
+    }
+
+    /* นาฬิกาหลัก: แยกช่องคงที่ให้ตัวเลขแต่ละตัวและ : มีตำแหน่งของตัวเอง ไม่ขยับเวลาเปลี่ยนเลข */
+    .main-time {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      font-family: var(--font-clock);
+      font-size: clamp(2.4rem, min(21.5vw, 44vh), 28rem);
+      font-size: clamp(2.4rem, min(21.5vw, 44dvh), 28rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      transition: font-size 0.25s ease;
+    }
+
+    .main-time.no-seconds {
+      font-size: clamp(3rem, min(27.5vw, 54vh), 34rem);
+      font-size: clamp(3rem, min(27.5vw, 54dvh), 34rem);
+    }
+
+    .digit-slot {
+      display: inline-block;
+      width: 0.66em;
+      flex: 0 0 0.66em;
+      text-align: center;
+    }
+
+    .colon-slot {
+      display: inline-block;
+      width: 0.30em;
+      flex: 0 0 0.30em;
+      text-align: center;
+      position: relative;
+      top: -0.06em;
+    }
+
+    .sec-group {
+      display: inline-flex;
+      align-items: baseline;
+      font-size: 0.52em;
+      font-weight: 600;
+      opacity: 0.78;
+      margin-left: 0.03em;
+    }
+
+    .main-time.no-seconds .sec-group {
+      display: none;
+    }
+
+    /* แถบควบคุมมุมขวาบนสไตล์ Liquid Glass พร้อมอนิเมชันเบลอจางหายแบบ iOS */
+    .controls {
+      position: fixed;
+      top: max(18px, env(safe-area-inset-top));
+      right: max(18px, env(safe-area-inset-right));
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px;
+      border-radius: 999px;
+      background: var(--glass-pill-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-rim), var(--glass-shadow);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      touch-action: none;
+      z-index: 20;
+      opacity: 0;
+      filter: blur(18px);
+      pointer-events: none;
+      transform: translateY(-10px) scale(0.92);
+      transform-origin: top right;
+      will-change: opacity, filter, transform;
+      /* จังหวะค่อยๆ เบลอและจางหายแบบ iOS */
+      transition:
+        opacity 0.64s cubic-bezier(0.32, 0.72, 0, 1),
+        filter 0.64s cubic-bezier(0.32, 0.72, 0, 1),
+        transform 0.64s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    .controls.is-visible {
+      opacity: 1;
+      filter: blur(0px);
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+      /* จังหวะค่อยๆ ชัดขึ้นจากความเบลอแบบ iOS */
+      transition:
+        opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.42s cubic-bezier(0.22, 1.06, 0.36, 1);
+    }
+
+    body.modal-open .controls {
+      opacity: 0;
+      filter: blur(18px);
+      pointer-events: none;
+      transform: translateY(-10px) scale(0.92);
+      transition:
+        opacity 0.42s cubic-bezier(0.32, 0.72, 0, 1),
+        filter 0.42s cubic-bezier(0.32, 0.72, 0, 1),
+        transform 0.42s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    /* ปุ่มสไลด์สลับโหมดมืด / สว่าง สไตล์ Liquid Glass — รองรับการลากต่อเนื่องลื่นๆ */
+    .theme-switch {
+      position: relative;
+      width: var(--sw-w);
+      height: var(--sw-h);
+      padding: 0;
+      border-radius: 999px;
+      background: var(--switch-track-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.16);
+      cursor: grab;
+      touch-action: none;
+      flex-shrink: 0;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .theme-switch.is-scrubbing {
+      cursor: grabbing;
+    }
+
+    .theme-switch:focus-visible {
+      outline: 2px solid var(--accent-soft);
+      outline-offset: 2px;
+    }
+
+    .switch-track-icon {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: var(--sw-icon);
+      height: var(--sw-icon);
+      color: var(--switch-icon-idle);
+      pointer-events: none;
+      transition: color 0.25s ease;
+    }
+
+    .switch-track-icon.moon {
+      left: calc(var(--sw-pad) + (var(--sw-thumb) - var(--sw-icon)) / 2);
+    }
+
+    .switch-track-icon.sun {
+      right: calc(var(--sw-pad) + (var(--sw-thumb) - var(--sw-icon)) / 2);
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: var(--sw-pad);
+      left: var(--sw-pad);
+      width: var(--sw-thumb);
+      height: var(--sw-thumb);
+      border-radius: 50%;
+      background: var(--switch-thumb);
+      color: var(--switch-icon-active);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 1);
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      will-change: transform;
+      transform: translateX(0);
+      transition: transform 0.34s cubic-bezier(0.22, 1.12, 0.36, 1), background 0.25s ease, color 0.25s ease, box-shadow 0.2s ease;
+    }
+
+    .theme-switch.is-pressed .switch-thumb {
+      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    html[data-theme="light"] .theme-switch .switch-thumb {
+      transform: translateX(calc(var(--sw-w) - 2px - var(--sw-thumb) - var(--sw-pad) * 2));
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    .switch-thumb svg {
+      position: absolute;
+      width: var(--sw-icon);
+      height: var(--sw-icon);
+      transition: opacity 0.22s ease, transform 0.3s ease;
+    }
+
+    .switch-thumb .thumb-sun {
+      opacity: 0;
+      transform: rotate(-70deg) scale(0.7);
+    }
+
+    .switch-thumb .thumb-moon {
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+    }
+
+    html[data-theme="light"] .switch-thumb .thumb-sun {
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+    }
+
+    html[data-theme="light"] .switch-thumb .thumb-moon {
+      opacity: 0;
+      transform: rotate(70deg) scale(0.7);
+    }
+
+    /* ปุ่ม Liquid Glass ("ตั้งเวลา" และปุ่มเต็มจอเฉพาะสัญลักษณ์) */
+    .glass-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: var(--sw-h);
+      background: var(--glass-pill-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--btn-rim-top);
+      color: var(--text-primary);
+      border-radius: 999px;
+      padding: 0 16px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 400;
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.16s ease, color 0.25s ease;
+    }
+
+    .glass-btn.icon-only {
+      width: var(--sw-h);
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .glass-btn:active {
+      transform: scale(0.95);
+    }
+
+    .glass-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .badge-count {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-width: 21px;
+      height: 21px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--accent-pill-bg);
+      border: 1px solid var(--accent-pill-border);
+      color: var(--accent-soft);
+      font-family: var(--font-clock);
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge-count.has-items {
+      display: inline-flex;
+    }
+
+    /* คำแนะนำหมุนแนวนอนสำหรับไอแพด */
+    .orientation-hint {
+      display: none;
+      position: fixed;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: var(--glass-pill-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-rim);
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      white-space: nowrap;
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      pointer-events: none;
+      z-index: 15;
+      transition: opacity 0.28s ease;
+    }
+
+    body.idle .orientation-hint {
+      opacity: 0;
+    }
+
+    /* หน้าต่างตั้งเวลาสไตล์ iOS 27 Liquid Glass — ช่องไฟสม่ำเสมอเท่ากันทุกจุด */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      overscroll-behavior: none;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.26s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      position: relative;
+      width: 100%;
+      max-width: 800px;
+      background: var(--modal-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 32px;
+      padding: var(--modal-pad);
+      color: var(--text-primary);
+      box-shadow: var(--modal-rim), var(--modal-shadow);
+      backdrop-filter: blur(44px) saturate(220%);
+      -webkit-backdrop-filter: blur(44px) saturate(220%);
+      max-height: calc(100% - 12px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+      transform: translateY(16px) scale(0.96);
+      transition: transform 0.36s cubic-bezier(0.22, 1.05, 0.36, 1), background 0.3s ease;
+    }
+
+    .modal-backdrop.open .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(110% 55% at 15% 0%, rgba(255, 255, 255, 0.16) 0%, transparent 62%);
+      pointer-events: none;
+    }
+
+    .modal > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: var(--modal-gap);
+    }
+
+    .modal-header h2 {
+      font-size: 1.5rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .clear-all-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--card-bg);
+      box-shadow: var(--card-rim);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 400;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.14s ease;
+    }
+
+    .clear-all-pill:active {
+      transform: scale(0.95);
+    }
+
+    .close-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: var(--card-bg);
+      box-shadow: var(--card-rim);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease;
+    }
+
+    .close-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* แถบเลือก 4 รอบ — ล็อกความสูงคงที่ทุกกล่อง ไม่ขยายหรือขยับตามคำว่า "ว่าง" หรือตัวเลขเวลา */
+    .slots-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--modal-gap);
+      margin-bottom: var(--modal-gap);
+    }
+
+    .slot-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 76px;
+      padding: 0 10px;
+      border-radius: 20px;
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--card-rim);
+      color: var(--text-primary);
+      cursor: pointer;
+      touch-action: manipulation;
+      overflow: hidden;
+      transition: background 0.22s ease, border-color 0.22s ease, transform 0.16s ease, box-shadow 0.22s ease;
+    }
+
+    .slot-card:active {
+      transform: scale(0.96);
+    }
+
+    .slot-card.active {
+      background: var(--card-active-bg);
+      border-color: var(--card-active-border);
+      box-shadow: var(--card-rim), 0 10px 24px rgba(0, 0, 0, 0.16);
+    }
+
+    .slot-card-label {
+      height: 20px;
+      line-height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    /* ล็อกความสูงบรรทัดล่างให้เท่ากันเป๊ะทั้งตอนแสดง "ว่าง" และตัวเลขเวลา */
+    .slot-card-time {
+      height: 30px;
+      line-height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-clock);
+      font-size: 1.28rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+    }
+
+    .slot-card.is-empty .slot-card-time {
+      font-family: var(--font-ui);
+      color: var(--text-tertiary);
+      font-weight: 400;
+      font-size: 0.96rem;
+    }
+
+    .slot-card-clear {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(128, 128, 140, 0.24);
+      color: var(--text-primary);
+      display: none;
+      place-items: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .slot-card:not(.is-empty) .slot-card-clear {
+      display: grid;
+    }
+
+    /* เลย์เอาต์ 2 คอลัมน์สมมาตร 1fr : 1fr ตรงเส้นแบ่งกลางของแถบรอบที่ 2-3 */
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--modal-gap);
+      align-items: stretch;
+    }
+
+    .panel-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--modal-gap);
+      min-width: 0;
+    }
+
+    /* กล่องวงล้อเลื่อนเวลาแบบ iOS — กระชับและช่องไฟเท่ากันทุกด้าน */
+    .picker-card {
+      flex: 1;
+      border-radius: 24px;
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--card-rim);
+      padding: var(--card-pad);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 10px;
+    }
+
+    .picker-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      height: 32px;
+    }
+
+    .picker-title {
+      font-size: 0.98rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+
+    .picker-title strong {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .slot-action-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-pill-bg);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 400;
+      line-height: 1;
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+      transition: background 0.18s ease, transform 0.14s ease;
+    }
+
+    .slot-action-pill.accent {
+      background: var(--accent-pill-bg);
+      border-color: var(--accent-pill-border);
+      color: var(--accent-soft);
+    }
+
+    .slot-action-pill:active {
+      transform: scale(0.95);
+    }
+
+    .wheel-headings {
+      display: grid;
+      grid-template-columns: 1fr 22px 1fr;
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 400;
+      line-height: 1.2;
+      color: var(--text-tertiary);
+      padding: 0 10px;
+    }
+
+    .wheel-stage {
+      position: relative;
+      height: var(--wheel-stage-h);
+      border-radius: 18px;
+      background: var(--wheel-well);
+      border: 1px solid var(--divider);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 22px 1fr;
+      grid-template-rows: var(--wheel-stage-h);
+      align-items: stretch;
+      padding: 0 10px;
+    }
+
+    .wheel-lens {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 50%;
+      height: var(--wheel-item-h);
+      transform: translateY(-50%);
+      border-radius: 13px;
+      background: var(--wheel-lens);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--wheel-lens-rim);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .wheel-colon {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-clock);
+      font-size: 1.56rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1;
+      padding-bottom: 3px;
+      pointer-events: none;
+    }
+
+    .wheel-slot {
+      position: relative;
+      height: var(--wheel-stage-h);
+      min-width: 0;
+      z-index: 2;
+    }
+
+    .wheel-col {
+      position: relative;
+      width: 100%;
+      height: var(--wheel-stage-h);
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      overscroll-behavior-y: contain;
+      touch-action: pan-y;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch;
+      cursor: grab;
+      outline: none;
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.42) 16%,
+        #000000 38%,
+        #000000 62%,
+        rgba(0, 0, 0, 0.42) 84%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.42) 16%,
+        #000000 38%,
+        #000000 62%,
+        rgba(0, 0, 0, 0.42) 84%,
+        transparent 100%
+      );
+    }
+
+    .wheel-col.dragging {
+      cursor: grabbing;
+      scroll-snap-type: none;
+    }
+
+    .wheel-col::-webkit-scrollbar {
+      display: none;
+    }
+
+    .wheel-track {
+      padding: calc(var(--wheel-item-h) * 2) 0;
+    }
+
+    .wheel-item {
+      height: var(--wheel-item-h);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-clock);
+      font-size: 1.56rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+      color: var(--text-primary);
+      opacity: 0.45;
+      transform: scale(0.84);
+      scroll-snap-align: center;
+      scroll-snap-stop: normal;
+      transform-origin: center center;
+      cursor: pointer;
+    }
+
+    .wheel-item .w-digit {
+      display: inline-block;
+      width: 0.64em;
+      text-align: center;
+    }
+
+    .wheel-item.is-selected {
+      font-weight: 700;
+      cursor: text;
+    }
+
+    .wheel-slot.is-editing .wheel-item.is-selected {
+      opacity: 0 !important;
+    }
+
+    /* ช่องพิมพ์ตัวเลขตรงกลางเลนส์ */
+    .wheel-direct-input {
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      top: 50%;
+      height: calc(var(--wheel-item-h) - 2px);
+      transform: translateY(-50%);
+      border: none;
+      border-radius: 12px;
+      background: var(--wheel-edit-bg);
+      color: var(--text-primary);
+      font-family: var(--font-clock);
+      font-size: 1.56rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+      text-align: center;
+      outline: none;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 5;
+      caret-color: var(--wheel-edit-ring);
+      user-select: text;
+      -webkit-user-select: text;
+      transition: opacity 0.14s ease, box-shadow 0.16s ease;
+    }
+
+    .wheel-direct-input.is-editing {
+      opacity: 1;
+      pointer-events: auto;
+      box-shadow: 0 0 0 2px var(--wheel-edit-ring);
+    }
+
+    /* กลุ่มการตั้งค่าสไตล์ iOS Grouped Glass */
+    .settings-group {
+      flex: 1;
+      border-radius: 24px;
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--card-rim);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .setting-row {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 18px;
+      min-height: 62px;
+      font-size: 1rem;
+      font-weight: 400;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+    }
+
+    .setting-row.clickable {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .setting-lead {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .setting-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--icon-chip-bg);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .setting-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .setting-row-label {
+      white-space: nowrap;
+    }
+
+    /* ปุ่มปรับนาทีเตือนแบบ iOS Stepper */
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(128, 128, 140, 0.16);
+      border: 1px solid var(--glass-border);
+      flex-shrink: 0;
+    }
+
+    .stepper-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: var(--glass-pill-bg);
+      color: var(--text-primary);
+      font-family: var(--font-clock);
+      font-size: 1.12rem;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .stepper-btn:active {
+      transform: scale(0.9);
+    }
+
+    .stepper input[type="number"] {
+      width: 38px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      text-align: center;
+      font-family: var(--font-clock);
+      font-size: 1.04rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+      -moz-appearance: textfield;
+    }
+
+    .stepper input[type="number"]::-webkit-outer-spin-button,
+    .stepper input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .stepper-unit {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      padding-right: 5px;
+    }
+
+    /* สวิตช์เปิด-ปิดสไตล์ iOS 27 Liquid Glass */
+    .ios-toggle {
+      position: relative;
+      display: inline-flex;
+      width: 52px;
+      height: 31px;
+      flex-shrink: 0;
+    }
+
+    .ios-toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .ios-toggle-slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--toggle-off);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+      transition: background-color 0.28s ease, border-color 0.28s ease;
+    }
+
+    .ios-toggle-slider::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26), inset 0 1px 0 #ffffff;
+      transition: transform 0.32s cubic-bezier(0.22, 1.15, 0.36, 1);
+    }
+
+    .ios-toggle input:checked + .ios-toggle-slider {
+      background: var(--toggle-on);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .ios-toggle input:checked + .ios-toggle-slider::before {
+      transform: translateX(21px);
+    }
+
+    .ios-toggle input:focus-visible + .ios-toggle-slider {
+      outline: 2px solid var(--accent-soft);
+      outline-offset: 2px;
+    }
+
+    /* ปุ่มบันทึกสีเขียวขนาดพอดีกับช่องไฟรวม */
+    .modal-actions {
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 54px;
+      min-height: 54px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      background: var(--btn-save-bg);
+      color: var(--btn-save-text);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 0 24px;
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.14);
+      box-shadow: var(--btn-save-rim);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-primary svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    /* Hover เฉพาะโน๊ตบุค (มีเมาส์) ไม่ให้ปุ่มค้างบนไอแพด */
+    @media (hover: hover) and (pointer: fine) {
+      .glass-btn:hover,
+      .slot-action-pill:hover {
+        background: var(--glass-pill-hover);
+        border-color: var(--glass-border-strong);
+        color: var(--text-primary);
+      }
+      .clear-all-pill:hover {
+        background: var(--danger-hover-bg);
+        border-color: var(--danger-hover-border);
+        color: var(--danger-text);
+      }
+      .close-btn:hover {
+        background: var(--glass-pill-hover);
+        color: var(--text-primary);
+      }
+      .slot-card:not(.active):hover {
+        border-color: var(--glass-border-strong);
+      }
+      .slot-card-clear:hover {
+        background: rgba(239, 68, 68, 0.8);
+        color: #ffffff;
+      }
+      .stepper-btn:hover {
+        background: var(--glass-pill-hover);
+      }
+      .btn-primary:hover {
+        background: var(--btn-save-hover);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 14px 32px rgba(34, 197, 94, 0.44);
+      }
+    }
+
+    /* ปรับขนาดสัมผัสสำหรับไอแพด */
+    @media (pointer: coarse) {
+      :root {
+        --sw-w: 74px;
+        --sw-h: 44px;
+        --sw-thumb: 36px;
+        --sw-pad: 3px;
+        --sw-icon: 17px;
+      }
+
+      .controls {
+        top: max(18px, env(safe-area-inset-top));
+        right: max(20px, env(safe-area-inset-right));
+        gap: 8px;
+        padding: 6px;
+      }
+
+      .glass-btn {
+        padding: 0 18px;
+        font-size: 0.98rem;
+      }
+
+      .glass-btn.icon-only {
+        width: var(--sw-h);
+        padding: 0;
+      }
+
+      .glass-btn.icon-only svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .clear-all-pill {
+        height: 42px;
+        padding: 0 16px;
+      }
+
+      .close-btn {
+        width: 42px;
+        height: 42px;
+      }
+
+      .slot-card {
+        height: 80px;
+      }
+
+      .slot-card-clear {
+        width: 25px;
+        height: 25px;
+      }
+
+      .stepper-btn {
+        width: 32px;
+        height: 32px;
+      }
+
+      .btn-primary {
+        height: 58px;
+        min-height: 58px;
+      }
+    }
+
+    /* ไอแพดแนวนอนโดยเฉพาะ */
+    @media (min-width: 744px) and (max-width: 1400px) and (orientation: landscape) and (pointer: coarse) {
+      .modal {
+        max-width: 820px;
+      }
+    }
+
+    /* เตือนเบา ๆ หากเผลอถือไอแพดในแนวตั้ง */
+    @media (min-width: 600px) and (orientation: portrait) {
+      .orientation-hint {
+        display: block;
+      }
+    }
+
+    /* เรียงคอลัมน์เดียวเมื่อหน้าต่างแคบ */
+    @media (max-width: 740px) {
+      :root {
+        --modal-pad: 18px;
+        --modal-gap: 14px;
+        --card-pad: 14px;
+      }
+      .controls .btn-text {
+        display: none;
+      }
+      .glass-btn {
+        padding: 0 12px;
+      }
+      .glass-btn.icon-only {
+        width: var(--sw-h);
+        padding: 0;
+      }
+      .modal {
+        max-width: 460px;
+        border-radius: 28px;
+      }
+      .slots-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .modal-grid {
+        grid-template-columns: 1fr;
+      }
+      .setting-row {
+        padding: 14px 16px;
+        min-height: 58px;
+      }
+      .setting-row-label {
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- หน้าจอแสดงนาฬิกาหลัก: แยกช่องคงที่ให้แต่ละตัวเลขและ : มีตำแหน่งของตัวเอง -->
+  <main class="stage" id="stage">
+    <div class="main-time" id="mainTime" role="timer" aria-live="off">
+      <span class="digit-slot" id="h1" aria-hidden="true">-</span>
+      <span class="digit-slot" id="h2" aria-hidden="true">-</span>
+      <span class="colon-slot" id="c1" aria-hidden="true">:</span>
+      <span class="digit-slot" id="m1" aria-hidden="true">-</span>
+      <span class="digit-slot" id="m2" aria-hidden="true">-</span>
+      <span class="sec-group" id="secGroup" aria-hidden="true">
+        <span class="colon-slot" id="c2">:</span>
+        <span class="digit-slot" id="s1">-</span>
+        <span class="digit-slot" id="s2">-</span>
+      </span>
+    </div>
+  </main>
+
+  <!-- แถบปุ่มมุมขวาบนสไตล์ Liquid Glass (เริ่มต้นซ่อนอยู่ + เบลอจางหายแบบ iOS) -->
+  <div class="controls" id="controlsBar">
+    <!-- ปุ่มสไลด์สลับโหมดมืด / โหมดสว่าง แบบค่อยๆ สไลด์เปลี่ยนสีต่อเนื่อง -->
+    <button
+      class="theme-switch"
+      id="themeSwitch"
+      type="button"
+      role="switch"
+      aria-checked="false"
+      aria-label="สลับโหมดสว่างและโหมดมืด"
+      title="สไลด์หรือแตะเพื่อสลับโหมดมืด / สว่าง (คีย์ลัด: T)"
+    >
+      <svg class="switch-track-icon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+      <svg class="switch-track-icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+      </svg>
+      <span class="switch-thumb" id="switchThumb" aria-hidden="true">
+        <svg class="thumb-moon" id="thumbMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <svg class="thumb-sun" id="thumbSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+        </svg>
+      </span>
+    </button>
+
+    <!-- ปุ่ม "ตั้งเวลา" -->
+    <button class="glass-btn" id="openSettingsBtn" type="button" title="ตั้งเวลา (คีย์ลัด: S)" aria-label="ตั้งเวลา">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"></circle>
+        <polyline points="12 7 12 12 15.5 14"></polyline>
+      </svg>
+      <span class="btn-text">ตั้งเวลา</span>
+      <span class="badge-count" id="activeCountBadge">0</span>
+    </button>
+
+    <!-- ปุ่มเต็มจอ: เฉพาะสัญลักษณ์ ไม่มีตัวอักษร -->
+    <button class="glass-btn icon-only" id="fullscreenBtn" type="button" title="เต็มจอ (คีย์ลัด: F)" aria-label="เต็มจอ">
+      <svg id="fsIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- คำแนะนำเมื่อเปิดไอแพดในแนวตั้ง -->
+  <div class="orientation-hint" aria-hidden="true">แนะนำให้หมุนหน้าจอเป็นแนวนอนเพื่อตัวเลขขนาดใหญ่</div>
+
+  <!-- หน้าต่างตั้งเวลาสไตล์ iOS 27 Liquid Glass -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">ตั้งเวลา</h2>
+        <div class="header-actions">
+          <button type="button" class="clear-all-pill" id="clearAllBtn">ล้างทั้งหมด</button>
+          <button class="close-btn" id="closeModalBtn" type="button" aria-label="ปิดหน้าต่าง">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- แถบเลือก 4 รอบ (ความสูงคงที่เท่าเดิมตลอด) -->
+      <div class="slots-bar" id="slotsBar">
+        <div class="slot-card is-empty active" data-slot-card="0" role="button" tabindex="0">
+          <span class="slot-card-label">รอบที่ 1</span>
+          <span class="slot-card-time" data-slot-time="0">ว่าง</span>
+          <button type="button" class="slot-card-clear" data-clear-card="0" aria-label="ล้างรอบที่ 1">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="slot-card is-empty" data-slot-card="1" role="button" tabindex="0">
+          <span class="slot-card-label">รอบที่ 2</span>
+          <span class="slot-card-time" data-slot-time="1">ว่าง</span>
+          <button type="button" class="slot-card-clear" data-clear-card="1" aria-label="ล้างรอบที่ 2">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="slot-card is-empty" data-slot-card="2" role="button" tabindex="0">
+          <span class="slot-card-label">รอบที่ 3</span>
+          <span class="slot-card-time" data-slot-time="2">ว่าง</span>
+          <button type="button" class="slot-card-clear" data-clear-card="2" aria-label="ล้างรอบที่ 3">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="slot-card is-empty" data-slot-card="3" role="button" tabindex="0">
+          <span class="slot-card-label">รอบที่ 4</span>
+          <span class="slot-card-time" data-slot-time="3">ว่าง</span>
+          <button type="button" class="slot-card-clear" data-clear-card="3" aria-label="ล้างรอบที่ 4">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-grid">
+        <!-- คอลัมน์ซ้าย: วงล้อเลื่อนและกดพิมพ์ตัวเลขชั่วโมง/นาที -->
+        <div class="panel-col">
+          <div class="picker-card">
+            <div class="picker-header">
+              <div class="picker-title">เลือกเวลา <strong id="activeSlotTitle">รอบที่ 1</strong></div>
+              <button type="button" class="slot-action-pill" id="slotActionBtn">ตั้งเวลานี้</button>
+            </div>
+
+            <div class="wheel-headings" aria-hidden="true">
+              <span>ชั่วโมง</span>
+              <span></span>
+              <span>นาที</span>
+            </div>
+
+            <div class="wheel-stage">
+              <div class="wheel-lens" aria-hidden="true"></div>
+
+              <div class="wheel-slot" id="hourSlot">
+                <div class="wheel-col" id="hourWheel" tabindex="0" role="listbox" aria-label="เลือกชั่วโมง (เลื่อนหรือแตะตรงกลางเพื่อพิมพ์)">
+                  <div class="wheel-track" id="hourTrack"></div>
+                </div>
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  pattern="[0-9]*"
+                  maxlength="2"
+                  autocomplete="off"
+                  class="wheel-direct-input"
+                  id="hourDirectInput"
+                  aria-label="พิมพ์ชั่วโมง"
+                >
+              </div>
+
+              <div class="wheel-colon" aria-hidden="true">:</div>
+
+              <div class="wheel-slot" id="minuteSlot">
+                <div class="wheel-col" id="minuteWheel" tabindex="0" role="listbox" aria-label="เลือกนาที (เลื่อนหรือแตะตรงกลางเพื่อพิมพ์)">
+                  <div class="wheel-track" id="minuteTrack"></div>
+                </div>
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  pattern="[0-9]*"
+                  maxlength="2"
+                  autocomplete="off"
+                  class="wheel-direct-input"
+                  id="minuteDirectInput"
+                  aria-label="พิมพ์นาที"
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- คอลัมน์ขวา: การตั้งค่า 3 แถวเต็มสมดุล + ปุ่มบันทึกสีเขียว -->
+        <div class="panel-col">
+          <div class="settings-group">
+            <div class="setting-row">
+              <span class="setting-lead">
+                <span class="setting-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="13" r="8"></circle>
+                    <path d="M12 9v4l2.5 1.5"></path>
+                    <path d="M5 3 2 6m20 0-3-3"></path>
+                  </svg>
+                </span>
+                <span class="setting-row-label">เตือนหมดเวลา</span>
+              </span>
+              <div class="stepper">
+                <button type="button" class="stepper-btn" id="warnMinusBtn" aria-label="ลดจำนวนนาที">−</button>
+                <input type="number" id="warningMinutesInput" min="1" max="180" value="10" aria-label="จำนวนนาทีก่อนหมดเวลา">
+                <span class="stepper-unit">นาที</span>
+                <button type="button" class="stepper-btn" id="warnPlusBtn" aria-label="เพิ่มจำนวนนาที">+</button>
+              </div>
+            </div>
+
+            <label class="setting-row clickable">
+              <span class="setting-lead">
+                <span class="setting-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <polyline points="12 7 12 12 15 15"></polyline>
+                  </svg>
+                </span>
+                <span class="setting-row-label">แสดงวินาที</span>
+              </span>
+              <span class="ios-toggle">
+                <input type="checkbox" id="showSecondsToggle" checked>
+                <span class="ios-toggle-slider"></span>
+              </span>
+            </label>
+
+            <label class="setting-row clickable">
+              <span class="setting-lead">
+                <span class="setting-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                  </svg>
+                </span>
+                <span class="setting-row-label">เสียงแจ้งเตือนเบา ๆ</span>
+              </span>
+              <span class="ios-toggle">
+                <input type="checkbox" id="soundToggle">
+                <span class="ios-toggle-slider"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-primary" id="saveSettingsBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>บันทึก</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'exam_proctor_clock_v7';
+      const TIME_ZONE = 'Asia/Bangkok';
+      const TH_OFFSET_MS = 7 * 60 * 60 * 1000;
+      const DAY_MS = 24 * 60 * 60 * 1000;
+      const MAX_SLOTS = 4;
+      const ITEM_H = 40;
+
+      // พารามิเตอร์ควบคุมการแสดง/ซ่อนแถบปุ่มมุมขวาบน
+      const IDLE_DELAY_MS = 2000;
+      const HIDE_GRACE_MS = 180;
+      const PROXIMITY_LEFT = 140;
+      const PROXIMITY_BOTTOM = 110;
+      const SWIPE_THRESHOLD = 38;
+
+      let bangkokFmt = null;
+      try {
+        bangkokFmt = new Intl.DateTimeFormat('en-US', {
+          timeZone: TIME_ZONE,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hourCycle: 'h23'
+        });
+      } catch {
+        bangkokFmt = null;
+      }
+
+      const saved = loadState();
+      const nowInitSec = Math.floor(Date.now() / 1000);
+      const rawSlots = Array.isArray(saved.endTimestamps) ? saved.endTimestamps : [];
+      const initialSlots = Array.from({ length: MAX_SLOTS }, (_, i) => {
+        const ts = rawSlots[i];
+        return typeof ts === 'number' && !Number.isNaN(ts) && Math.floor(ts / 1000) > nowInitSec
+          ? ts
+          : null;
+      });
+
+      const state = {
+        theme: saved.theme === 'light' ? 'light' : 'dark',
+        endTimestamps: initialSlots,
+        warningMinutes: Math.min(180, Math.max(1, parseInt(saved.warningMinutes, 10) || 10)),
+        showSeconds: typeof saved.showSeconds === 'boolean' ? saved.showSeconds : true,
+        soundEnabled: Boolean(saved.soundEnabled)
+      };
+
+      let idleTimer = null;
+      let hideControlsTimer = null;
+      let controlsVisible = false;
+      let lastInputType = null;
+      let lastMouseX = -999;
+      let lastMouseY = -999;
+      let wakeLock = null;
+      let audioCtx = null;
+
+      let draftSlots = Array(MAX_SLOTS).fill(null);
+      let activeSlot = 0;
+
+      // สถานะสไลด์เปลี่ยนโหมดมืด ↔ สว่าง แบบต่อเนื่อง
+      let themeProgress = state.theme === 'light' ? 1 : 0;
+      let themeAnimRaf = null;
+      let isThemePointerDown = false;
+      let isThemeScrubbing = false;
+      let themeDragMoved = false;
+      let dragStartX = 0;
+      let dragStartProgress = 0;
+      let lastDragX = 0;
+      let lastDragTime = 0;
+      let dragVelocityX = 0;
+
+      const warnChimedSet = new Set();
+      const warnSecInit = state.warningMinutes * 60;
+      state.endTimestamps.forEach((ts) => {
+        if (ts !== null && Math.floor(ts / 1000) - nowInitSec <= warnSecInit) {
+          warnChimedSet.add(ts);
+        }
+      });
+
+      // อ้างอิง DOM
+      const rootEl = document.documentElement;
+      const themeColorMeta = document.getElementById('themeColorMeta');
+      const controlsEl = document.getElementById('controlsBar');
+      const themeSwitch = document.getElementById('themeSwitch');
+      const switchThumbEl = document.getElementById('switchThumb');
+      const thumbMoonEl = document.getElementById('thumbMoon');
+      const thumbSunEl = document.getElementById('thumbSun');
+      const mainTimeEl = document.getElementById('mainTime');
+      const h1El = document.getElementById('h1');
+      const h2El = document.getElementById('h2');
+      const m1El = document.getElementById('m1');
+      const m2El = document.getElementById('m2');
+      const s1El = document.getElementById('s1');
+      const s2El = document.getElementById('s2');
+      const activeCountBadge = document.getElementById('activeCountBadge');
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+      const fsIcon = document.getElementById('fsIcon');
+
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const openSettingsBtn = document.getElementById('openSettingsBtn');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const slotCards = Array.from({ length: MAX_SLOTS }, (_, i) => document.querySelector(`[data-slot-card="${i}"]`));
+      const slotTimeEls = Array.from({ length: MAX_SLOTS }, (_, i) => document.querySelector(`[data-slot-time="${i}"]`));
+      const slotClearBtns = Array.from({ length: MAX_SLOTS }, (_, i) => document.querySelector(`[data-clear-card="${i}"]`));
+      const activeSlotTitle = document.getElementById('activeSlotTitle');
+      const slotActionBtn = document.getElementById('slotActionBtn');
+
+      const hourSlotEl = document.getElementById('hourSlot');
+      const hourWheelEl = document.getElementById('hourWheel');
+      const hourTrackEl = document.getElementById('hourTrack');
+      const hourDirectInput = document.getElementById('hourDirectInput');
+
+      const minuteSlotEl = document.getElementById('minuteSlot');
+      const minuteWheelEl = document.getElementById('minuteWheel');
+      const minuteTrackEl = document.getElementById('minuteTrack');
+      const minuteDirectInput = document.getElementById('minuteDirectInput');
+
+      const warningMinutesInput = document.getElementById('warningMinutesInput');
+      const warnMinusBtn = document.getElementById('warnMinusBtn');
+      const warnPlusBtn = document.getElementById('warnPlusBtn');
+      const showSecondsToggle = document.getElementById('showSecondsToggle');
+      const soundToggle = document.getElementById('soundToggle');
+      const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+      const clearAllBtn = document.getElementById('clearAllBtn');
+
+      const pad = (n) => String(n).padStart(2, '0');
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smoothstep = (e0, e1, x) => {
+        const t = clamp01((x - e0) / (e1 - e0));
+        return t * t * (3 - 2 * t);
+      };
+      const lerpRgb = (c1, c2, t) =>
+        `rgb(${Math.round(lerp(c1[0], c2[0], t))}, ${Math.round(lerp(c1[1], c2[1], t))}, ${Math.round(lerp(c1[2], c2[2], t))})`;
+      const lerpRgba = (c1, c2, t) =>
+        `rgba(${Math.round(lerp(c1[0], c2[0], t))}, ${Math.round(lerp(c1[1], c2[1], t))}, ${Math.round(lerp(c1[2], c2[2], t))}, ${lerp(c1[3], c2[3], t).toFixed(3)})`;
+
+      function toAsciiDigits(str) {
+        return String(str)
+          .replace(/[๐-๙]/g, (ch) => String(ch.charCodeAt(0) - 0x0e50))
+          .replace(/\D/g, '');
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch {
+          return {};
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            theme: state.theme,
+            endTimestamps: state.endTimestamps,
+            warningMinutes: state.warningMinutes,
+            showSeconds: state.showSeconds,
+            soundEnabled: state.soundEnabled
+          }));
+        } catch {}
+      }
+
+      function syncThemeColorMeta() {
+        if (!themeColorMeta) return;
+        themeColorMeta.content = state.theme === 'dark' ? '#000000' : '#ffffff';
+      }
+
+      /* =====================================================================
+       * สไลด์โหมดมืด ↔ สว่าง แบบต่อเนื่องลื่นไหล 60/120fps
+       * ===================================================================== */
+      const SCRUB_VARS = [
+        '--bg',
+        '--text-normal',
+        '--text-warning',
+        '--text-primary',
+        '--text-secondary',
+        '--glass-pill-bg',
+        '--glass-border',
+        '--glass-rim',
+        '--glass-shadow',
+        '--btn-rim-top',
+        '--switch-track-bg',
+        '--switch-icon-idle',
+        '--accent-soft',
+        '--accent-pill-bg',
+        '--accent-pill-border'
+      ];
+
+      function getSwitchMaxTravel() {
+        const thumbW = switchThumbEl.offsetWidth || 30;
+        const innerW = themeSwitch.clientWidth || 64;
+        const pad = parseFloat(getComputedStyle(switchThumbEl).left) || 3;
+        return Math.max(1, innerW - thumbW - pad * 2);
+      }
+
+      function clearThemeInlineOverrides() {
+        SCRUB_VARS.forEach((v) => rootEl.style.removeProperty(v));
+        switchThumbEl.style.transform = '';
+        switchThumbEl.style.color = '';
+        switchThumbEl.style.background = '';
+        switchThumbEl.style.boxShadow = '';
+        thumbMoonEl.style.opacity = '';
+        thumbMoonEl.style.transform = '';
+        thumbSunEl.style.opacity = '';
+        thumbSunEl.style.transform = '';
+        rootEl.classList.remove('theme-scrubbing');
+      }
+
+      function applyTheme(theme, persist = false) {
+        if (themeAnimRaf) {
+          cancelAnimationFrame(themeAnimRaf);
+          themeAnimRaf = null;
+        }
+        const next = theme === 'light' ? 'light' : 'dark';
+        state.theme = next;
+        themeProgress = next === 'light' ? 1 : 0;
+        clearThemeInlineOverrides();
+        rootEl.setAttribute('data-theme', next);
+        themeSwitch.setAttribute('aria-checked', String(next === 'light'));
+        syncThemeColorMeta();
+        if (persist) saveState();
+      }
+
+      function applyThemeProgress(p, rubberOffsetPx = 0, thumbScale = 1) {
+        const t = clamp01(p);
+        // ใช้ S-curve กับตัวอักษรเพื่อให้เปลี่ยนผ่านตรงกลางอย่างนุ่มนวลและอ่านชัดตลอดช่วง
+        const txtT = smoothstep(0.30, 0.70, t);
+        themeProgress = t;
+
+        const maxTravel = getSwitchMaxTravel();
+        const tx = t * maxTravel + rubberOffsetPx;
+
+        switchThumbEl.style.transform = `translateX(${tx.toFixed(2)}px) scale(${thumbScale.toFixed(3)})`;
+        switchThumbEl.style.color = lerpRgb([24, 24, 27], [217, 119, 6], t);
+        switchThumbEl.style.background = `linear-gradient(180deg, #ffffff 0%, ${lerpRgb([229, 231, 235], [248, 250, 252], t)} 100%)`;
+        switchThumbEl.style.boxShadow = `0 3px 12px ${lerpRgba([0, 0, 0, 0.28], [15, 23, 42, 0.16], t)}, inset 0 1px 0 rgba(255, 255, 255, 1)`;
+
+        thumbMoonEl.style.opacity = (1 - t).toFixed(3);
+        thumbMoonEl.style.transform = `rotate(${(t * 70).toFixed(1)}deg) scale(${(1 - 0.3 * t).toFixed(3)})`;
+        thumbSunEl.style.opacity = t.toFixed(3);
+        thumbSunEl.style.transform = `rotate(${((t - 1) * 70).toFixed(1)}deg) scale(${(0.7 + 0.3 * t).toFixed(3)})`;
+
+        rootEl.style.setProperty('--bg', lerpRgb([0, 0, 0], [255, 255, 255], t));
+        rootEl.style.setProperty('--text-normal', lerpRgb([255, 255, 255], [17, 24, 39], txtT));
+        rootEl.style.setProperty('--text-warning', lerpRgb([254, 240, 138], [212, 155, 0], t));
+        rootEl.style.setProperty('--text-primary', lerpRgba([255, 255, 255, 0.96], [15, 23, 42, 0.94], txtT));
+        rootEl.style.setProperty('--text-secondary', lerpRgba([255, 255, 255, 0.66], [15, 23, 42, 0.64], txtT));
+        rootEl.style.setProperty(
+          '--glass-pill-bg',
+          `linear-gradient(155deg, ${lerpRgba([255, 255, 255, 0.16], [255, 255, 255, 0.8], t)} 0%, ${lerpRgba([255, 255, 255, 0.06], [236, 240, 248, 0.58], t)} 100%)`
+        );
+        rootEl.style.setProperty('--glass-border', lerpRgba([255, 255, 255, 0.22], [15, 23, 42, 0.12], t));
+        rootEl.style.setProperty(
+          '--glass-rim',
+          `inset 0 ${lerp(1, 1.5, t).toFixed(2)}px 0 ${lerpRgba([255, 255, 255, 0.36], [255, 255, 255, 0.96], t)}, inset 0 -1px 0 ${lerpRgba([255, 255, 255, 0.08], [15, 23, 42, 0.06], t)}, inset 1px 0 0 ${lerpRgba([255, 255, 255, 0.14], [255, 255, 255, 0.7], t)}`
+        );
+        rootEl.style.setProperty(
+          '--glass-shadow',
+          `0 ${lerp(14, 12, t).toFixed(1)}px ${lerp(36, 30, t).toFixed(1)}px ${lerpRgba([0, 0, 0, 0.45], [15, 23, 42, 0.11], t)}`
+        );
+        rootEl.style.setProperty('--btn-rim-top', lerpRgba([255, 255, 255, 0.28], [255, 255, 255, 0.92], t));
+        rootEl.style.setProperty('--switch-track-bg', lerpRgba([128, 128, 140, 0.22], [15, 23, 42, 0.09], t));
+        rootEl.style.setProperty('--switch-icon-idle', lerpRgba([255, 255, 255, 0.54], [15, 23, 42, 0.45], txtT));
+        rootEl.style.setProperty('--accent-soft', lerpRgb([254, 240, 138], [146, 64, 14], txtT));
+        rootEl.style.setProperty('--accent-pill-bg', lerpRgba([254, 240, 138, 0.17], [254, 240, 138, 0.7], t));
+        rootEl.style.setProperty('--accent-pill-border', lerpRgba([254, 240, 138, 0.44], [180, 120, 0, 0.34], t));
+      }
+
+      function animateThemeTo(targetP, startScale = 1) {
+        if (themeAnimRaf) {
+          cancelAnimationFrame(themeAnimRaf);
+          themeAnimRaf = null;
+        }
+        const fromP = themeProgress;
+        const dist = Math.abs(targetP - fromP);
+        if (dist < 0.002 && Math.abs(startScale - 1) < 0.005) {
+          applyTheme(targetP >= 0.5 ? 'light' : 'dark', true);
+          return;
+        }
+
+        const duration = Math.max(190, Math.min(440, 160 + dist * 290));
+        const startTime = performance.now();
+        rootEl.classList.add('theme-scrubbing');
+
+        const step = (now) => {
+          const u = clamp01((now - startTime) / duration);
+          // easeOutCubic นุ่มนวลแบบ iOS
+          const eased = 1 - Math.pow(1 - u, 3);
+          const p = lerp(fromP, targetP, eased);
+          const s = lerp(startScale, 1, eased);
+          applyThemeProgress(p, 0, s);
+
+          if (u < 1) {
+            themeAnimRaf = requestAnimationFrame(step);
+          } else {
+            themeAnimRaf = null;
+            applyTheme(targetP >= 0.5 ? 'light' : 'dark', true);
+          }
+        };
+
+        themeAnimRaf = requestAnimationFrame(step);
+      }
+
+      themeSwitch.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (themeAnimRaf) {
+          cancelAnimationFrame(themeAnimRaf);
+          themeAnimRaf = null;
+        }
+        isThemePointerDown = true;
+        themeDragMoved = false;
+        isThemeScrubbing = false;
+        dragStartX = e.clientX;
+        dragStartProgress = themeProgress;
+        lastDragX = e.clientX;
+        lastDragTime = performance.now();
+        dragVelocityX = 0;
+        themeSwitch.classList.add('is-pressed');
+        try { themeSwitch.setPointerCapture(e.pointerId); } catch {}
+      });
+
+      themeSwitch.addEventListener('pointermove', (e) => {
+        if (!isThemePointerDown) return;
+        const now = performance.now();
+        const dt = Math.max(4, now - lastDragTime);
+        const instVel = (e.clientX - lastDragX) / dt;
+        dragVelocityX = dragVelocityX * 0.4 + instVel * 0.6;
+        lastDragX = e.clientX;
+        lastDragTime = now;
+
+        const dx = e.clientX - dragStartX;
+        if (!themeDragMoved && Math.abs(dx) >= 2.5) {
+          themeDragMoved = true;
+          isThemeScrubbing = true;
+          rootEl.classList.add('theme-scrubbing');
+          themeSwitch.classList.add('is-scrubbing');
+        }
+
+        if (themeDragMoved) {
+          const maxTravel = getSwitchMaxTravel();
+          const rawP = dragStartProgress + dx / maxTravel;
+          const clampedP = clamp01(rawP);
+          // หน่วงยืดเล็กน้อยเมื่อดันเลยขอบซ้ายหรือขวา
+          const overscrollPx = rawP < 0
+            ? Math.max(-4, rawP * maxTravel * 0.24)
+            : rawP > 1
+              ? Math.min(4, (rawP - 1) * maxTravel * 0.24)
+              : 0;
+          applyThemeProgress(clampedP, overscrollPx, 1.07);
+        }
+      });
+
+      function endThemePointer(e) {
+        if (!isThemePointerDown) return;
+        try {
+          if (themeSwitch.hasPointerCapture(e.pointerId)) {
+            themeSwitch.releasePointerCapture(e.pointerId);
+          }
+        } catch {}
+
+        const wasDrag = themeDragMoved;
+        isThemePointerDown = false;
+        isThemeScrubbing = false;
+        themeDragMoved = false;
+        themeSwitch.classList.remove('is-pressed', 'is-scrubbing');
+
+        if (!wasDrag) {
+          if (e.type === 'pointerup') {
+            animateThemeTo(themeProgress < 0.5 ? 1 : 0, 1);
+          } else {
+            animateThemeTo(themeProgress >= 0.5 ? 1 : 0, 1);
+          }
+        } else {
+          const maxTravel = getSwitchMaxTravel();
+          const projected = clamp01(themeProgress + (dragVelocityX * 140) / maxTravel);
+          const targetP = projected >= 0.5 ? 1 : 0;
+          animateThemeTo(targetP, 1.07);
+        }
+
+        if (lastInputType === 'mouse' && !isNearControls(lastMouseX, lastMouseY)) {
+          scheduleMouseHideControls();
+        }
+      }
+
+      themeSwitch.addEventListener('pointerup', endThemePointer);
+      themeSwitch.addEventListener('pointercancel', endThemePointer);
+
+      themeSwitch.addEventListener('click', (e) => {
+        if (e.detail === 0) {
+          animateThemeTo(themeProgress < 0.5 ? 1 : 0, 1);
+        }
+      });
+
+      /* =====================================================================
+       * ระบบแสดง/ซ่อนแถบปุ่มมุมขวาบน + ล็อกหน้าจอไม่ให้เลื่อนขึ้นลง
+       * ===================================================================== */
+      function setControlsVisible(visible) {
+        clearTimeout(hideControlsTimer);
+        hideControlsTimer = null;
+        controlsVisible = Boolean(visible);
+        controlsEl.classList.toggle('is-visible', controlsVisible);
+      }
+
+      function isNearControls(x, y) {
+        const rect = controlsEl.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) {
+          return x >= window.innerWidth - 360 && y <= 160;
+        }
+        return (
+          x >= rect.left - PROXIMITY_LEFT &&
+          x <= window.innerWidth &&
+          y >= 0 &&
+          y <= rect.bottom + PROXIMITY_BOTTOM
+        );
+      }
+
+      function scheduleMouseHideControls() {
+        if (hideControlsTimer || !controlsVisible) return;
+        hideControlsTimer = setTimeout(() => {
+          hideControlsTimer = null;
+          if (!isThemePointerDown && !isThemeScrubbing) {
+            setControlsVisible(false);
+          }
+        }, HIDE_GRACE_MS);
+      }
+
+      function resetMouseIdle() {
+        document.body.classList.remove('idle');
+        clearTimeout(idleTimer);
+        if (!modalBackdrop.classList.contains('open')) {
+          idleTimer = setTimeout(() => {
+            document.body.classList.add('idle');
+            if (lastInputType === 'mouse' && !isThemePointerDown && !isThemeScrubbing) {
+              setControlsVisible(false);
+            }
+          }, IDLE_DELAY_MS);
+        }
+      }
+
+      document.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        lastInputType = 'mouse';
+        lastMouseX = e.clientX;
+        lastMouseY = e.clientY;
+        resetMouseIdle();
+
+        if (modalBackdrop.classList.contains('open')) return;
+
+        if (isNearControls(e.clientX, e.clientY) || isThemePointerDown || isThemeScrubbing) {
+          setControlsVisible(true);
+        } else {
+          scheduleMouseHideControls();
+        }
+      }, { passive: true });
+
+      document.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse') {
+          lastInputType = 'mouse';
+          lastMouseX = e.clientX;
+          lastMouseY = e.clientY;
+          resetMouseIdle();
+        }
+      }, { passive: true });
+
+      document.addEventListener('mouseleave', () => {
+        if (lastInputType === 'mouse' && !isThemePointerDown && !isThemeScrubbing) {
+          scheduleMouseHideControls();
+        }
+      });
+
+      // ไอแพด/มือถือ: ปัดลงครึ่งขวาแสดงปุ่ม / ปัดขึ้นครึ่งขวาเบลอจางหาย + ล็อกการเลื่อนหน้าจอหลัก
+      let swipeStartX = null;
+      let swipeStartY = null;
+      let swipeHandled = false;
+
+      document.addEventListener('touchstart', (e) => {
+        lastInputType = 'touch';
+        clearTimeout(idleTimer);
+        document.body.classList.remove('idle');
+
+        if (modalBackdrop.classList.contains('open') || e.touches.length !== 1) {
+          swipeStartX = null;
+          swipeStartY = null;
+          swipeHandled = false;
+          return;
+        }
+        if (e.target.closest('.theme-switch')) {
+          swipeStartX = null;
+          swipeStartY = null;
+          swipeHandled = false;
+          return;
+        }
+
+        const t = e.touches[0];
+        if (t.clientX >= window.innerWidth * 0.5) {
+          swipeStartX = t.clientX;
+          swipeStartY = t.clientY;
+          swipeHandled = false;
+        } else {
+          swipeStartX = null;
+          swipeStartY = null;
+          swipeHandled = false;
+        }
+      }, { passive: true });
+
+      document.addEventListener('touchmove', (e) => {
+        const modalOpen = modalBackdrop.classList.contains('open');
+
+        if (!modalOpen) {
+          if (!e.target.closest('.controls')) {
+            e.preventDefault();
+          }
+        } else if (!e.target.closest('.modal')) {
+          e.preventDefault();
+        }
+
+        if (modalOpen || swipeStartY === null || swipeHandled || e.touches.length !== 1) return;
+
+        const t = e.touches[0];
+        const dx = t.clientX - swipeStartX;
+        const dy = t.clientY - swipeStartY;
+
+        if (Math.abs(dy) >= SWIPE_THRESHOLD && Math.abs(dy) > Math.abs(dx) * 1.2) {
+          setControlsVisible(dy > 0);
+          swipeHandled = true;
+        }
+      }, { passive: false });
+
+      function endSwipe() {
+        swipeStartX = null;
+        swipeStartY = null;
+        swipeHandled = false;
+      }
+
+      document.addEventListener('touchend', endSwipe, { passive: true });
+      document.addEventListener('touchcancel', endSwipe, { passive: true });
+
+      // เวลาประเทศไทย (กรุงเทพฯ UTC+7)
+      function getPartsInBangkok(ms) {
+        if (bangkokFmt) {
+          const parts = {};
+          for (const p of bangkokFmt.formatToParts(new Date(ms))) {
+            parts[p.type] = p.value;
+          }
+          let hour = Number(parts.hour);
+          if (hour === 24) hour = 0;
+          return {
+            year: Number(parts.year),
+            month: Number(parts.month),
+            day: Number(parts.day),
+            hour,
+            minute: Number(parts.minute),
+            second: Number(parts.second)
+          };
+        }
+        const d = new Date(ms + TH_OFFSET_MS);
+        return {
+          year: d.getUTCFullYear(),
+          month: d.getUTCMonth() + 1,
+          day: d.getUTCDate(),
+          hour: d.getUTCHours(),
+          minute: d.getUTCMinutes(),
+          second: d.getUTCSeconds()
+        };
+      }
+
+      function bangkokTimeToUtcMs(year, month, day, hour, minute, second = 0) {
+        return Date.UTC(year, month - 1, day, hour, minute, second) - TH_OFFSET_MS;
+      }
+
+      function resolveEndTimeFromHM(hh, mm, nowMs = Date.now()) {
+        const nowParts = getPartsInBangkok(nowMs);
+        let ts = bangkokTimeToUtcMs(nowParts.year, nowParts.month, nowParts.day, hh, mm, 0);
+        const nowFloorSecMs = Math.floor(nowMs / 1000) * 1000;
+        if (ts <= nowFloorSecMs) {
+          ts += DAY_MS;
+        }
+        return ts;
+      }
+
+      // เสียงแจ้งเตือนเบา ๆ
+      function ensureAudioCtx() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playChime(notes) {
+        if (!state.soundEnabled) return;
+        ensureAudioCtx();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        notes.forEach(({ freq, start, duration }) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + start);
+          gain.gain.setValueAtTime(0.0001, now + start);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + start + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + start + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + start);
+          osc.stop(now + start + duration + 0.05);
+        });
+      }
+
+      /* =====================================================================
+       * วงล้อเลื่อนเวลาแบบ iOS — เลื่อนไวแค่ไหนตัวเลขก็ไม่หาย + กดพิมพ์เลขได้
+       * ===================================================================== */
+      function createWheelPicker(slotWrapEl, scrollEl, trackEl, inputEl, count, cycles, onUserSelect, onTabNext) {
+        const CYCLES = cycles;
+        const MID_CYCLE = Math.floor(CYCLES / 2);
+        const maxVal = count - 1;
+        const maxTensForTwoDigits = Math.floor(maxVal / 10);
+        const items = [];
+
+        trackEl.replaceChildren();
+        const frag = document.createDocumentFragment();
+        for (let c = 0; c < CYCLES; c++) {
+          for (let v = 0; v < count; v++) {
+            const pair = pad(v);
+            const div = document.createElement('div');
+            div.className = 'wheel-item';
+            const d1 = document.createElement('span');
+            d1.className = 'w-digit';
+            d1.textContent = pair[0];
+            const d2 = document.createElement('span');
+            d2.className = 'w-digit';
+            d2.textContent = pair[1];
+            div.append(d1, d2);
+            div.dataset.idx = String(c * count + v);
+            div.dataset.val = String(v);
+            frag.appendChild(div);
+            items.push(div);
+          }
+        }
+        trackEl.appendChild(frag);
+
+        const total = items.length;
+        let styledStart = -1;
+        let styledEnd = -1;
+
+        const api = {
+          value: 0,
+          editing: false,
+          isAnimating: false,
+          suppressUntil: 0,
+          animRafId: null,
+          settleTimer: null,
+          commitTimer: null,
+          isDragging: false,
+          dragMoved: false,
+          ignoreNextClick: false,
+
+          updateVisuals() {
+            const center = scrollEl.scrollTop / ITEM_H;
+            const nearest = Math.round(center);
+            const nextStart = Math.max(0, nearest - 3);
+            const nextEnd = Math.min(total - 1, nearest + 3);
+
+            if (styledStart !== -1) {
+              for (let i = styledStart; i <= styledEnd; i++) {
+                if (i < nextStart || i > nextEnd) {
+                  const oldEl = items[i];
+                  oldEl.style.transform = '';
+                  oldEl.style.opacity = '';
+                  oldEl.classList.remove('is-selected');
+                }
+              }
+            }
+
+            for (let i = nextStart; i <= nextEnd; i++) {
+              const dist = i - center;
+              const absDist = Math.abs(dist);
+              const el = items[i];
+              const clamped = Math.min(absDist, 2.5);
+              const angle = Math.max(-42, Math.min(42, dist * -16));
+              const scale = Math.max(0.84, 1.04 - clamped * 0.085);
+              const opacity = Math.max(0.45, 1 - clamped * 0.24);
+              el.style.transform = `perspective(500px) rotateX(${angle}deg) scale(${scale})`;
+              el.style.opacity = String(opacity);
+              el.classList.toggle('is-selected', i === nearest);
+            }
+
+            styledStart = nextStart;
+            styledEnd = nextEnd;
+          },
+
+          cancelAnimation() {
+            if (api.animRafId) {
+              cancelAnimationFrame(api.animRafId);
+              api.animRafId = null;
+            }
+            if (api.isAnimating) {
+              api.isAnimating = false;
+              scrollEl.style.scrollSnapType = '';
+            }
+          },
+
+          recenterIfNeeded(forceImmediate = false) {
+            if (api.isAnimating) return;
+            if (!forceImmediate && api.isDragging) return;
+            const snapped = Math.round(scrollEl.scrollTop / ITEM_H);
+            const normalized = ((snapped % count) + count) % count;
+            const lowBound = forceImmediate ? count : count * 2;
+            const highBound = forceImmediate ? count * (CYCLES - 1) : count * (CYCLES - 2);
+            if (snapped < lowBound || snapped >= highBound) {
+              api.suppressUntil = Date.now() + 90;
+              scrollEl.scrollTop = (MID_CYCLE * count + normalized) * ITEM_H;
+              api.updateVisuals();
+            }
+          },
+
+          getShortestTargetIndex(val) {
+            const normalized = ((val % count) + count) % count;
+            const currentIdx = scrollEl.scrollTop / ITEM_H;
+            let bestIdx = MID_CYCLE * count + normalized;
+            let bestDist = Infinity;
+
+            for (let c = 1; c < CYCLES - 1; c++) {
+              const cand = c * count + normalized;
+              const dist = Math.abs(cand - currentIdx);
+              if (dist < bestDist) {
+                bestDist = dist;
+                bestIdx = cand;
+              }
+            }
+            return bestIdx;
+          },
+
+          animateToIndex(targetIdx, triggerCallback = false) {
+            api.cancelAnimation();
+            clearTimeout(api.settleTimer);
+
+            const startTop = scrollEl.scrollTop;
+            const endTop = targetIdx * ITEM_H;
+            const distPx = Math.abs(endTop - startTop);
+            const finalVal = ((targetIdx % count) + count) % count;
+
+            api.value = finalVal;
+            if (triggerCallback) {
+              onUserSelect(finalVal);
+            }
+
+            if (distPx < 1) {
+              scrollEl.scrollTop = endTop;
+              api.updateVisuals();
+              api.recenterIfNeeded();
+              return;
+            }
+
+            const distItems = distPx / ITEM_H;
+            const duration = Math.min(600, Math.max(200, 165 + distItems * 24));
+            const startTime = performance.now();
+
+            api.isAnimating = true;
+            api.suppressUntil = Date.now() + duration + 140;
+            scrollEl.style.scrollSnapType = 'none';
+
+            const step = (now) => {
+              const t = Math.min(1, (now - startTime) / duration);
+              const eased = 1 - Math.pow(1 - t, 4);
+              scrollEl.scrollTop = startTop + (endTop - startTop) * eased;
+              api.updateVisuals();
+
+              if (t < 1) {
+                api.animRafId = requestAnimationFrame(step);
+              } else {
+                api.animRafId = null;
+                scrollEl.scrollTop = endTop;
+                scrollEl.style.scrollSnapType = '';
+                api.isAnimating = false;
+                api.suppressUntil = Date.now() + 90;
+                api.recenterIfNeeded();
+                api.updateVisuals();
+              }
+            };
+
+            api.animRafId = requestAnimationFrame(step);
+          },
+
+          setValue(val, smooth = false) {
+            const normalized = ((val % count) + count) % count;
+            if (smooth) {
+              const targetIdx = api.getShortestTargetIndex(normalized);
+              api.animateToIndex(targetIdx, false);
+            } else {
+              api.cancelAnimation();
+              api.value = normalized;
+              api.suppressUntil = Date.now() + 120;
+              scrollEl.scrollTop = (MID_CYCLE * count + normalized) * ITEM_H;
+              api.updateVisuals();
+            }
+          },
+
+          openDirectEdit(initialDigit = null) {
+            if (api.editing) return;
+            api.cancelAnimation();
+            clearTimeout(api.commitTimer);
+            api.editing = true;
+            slotWrapEl.classList.add('is-editing');
+            inputEl.classList.add('is-editing');
+
+            if (initialDigit !== null) {
+              inputEl.value = initialDigit;
+              inputEl.focus();
+              try {
+                inputEl.setSelectionRange(inputEl.value.length, inputEl.value.length);
+              } catch {}
+              api.scheduleAutoCommit(initialDigit);
+            } else {
+              inputEl.value = pad(api.value);
+              inputEl.focus();
+              try {
+                inputEl.select();
+              } catch {}
+            }
+          },
+
+          scheduleAutoCommit(cleaned) {
+            clearTimeout(api.commitTimer);
+            if (!cleaned) return;
+            let delay = 760;
+            if (cleaned.length >= 2) {
+              delay = 220;
+            } else {
+              const d = Number(cleaned);
+              delay = d > maxTensForTwoDigits ? 440 : 780;
+            }
+            api.commitTimer = setTimeout(() => {
+              api.commitEdit(true);
+            }, delay);
+          },
+
+          commitEdit(shouldBlur = false) {
+            clearTimeout(api.commitTimer);
+            if (!api.editing) return;
+
+            const raw = toAsciiDigits(inputEl.value);
+            api.editing = false;
+            slotWrapEl.classList.remove('is-editing');
+            inputEl.classList.remove('is-editing');
+
+            if (shouldBlur && document.activeElement === inputEl) {
+              inputEl.blur();
+            }
+
+            if (raw.length > 0) {
+              const clamped = Math.max(0, Math.min(maxVal, Number(raw)));
+              const targetIdx = api.getShortestTargetIndex(clamped);
+              api.animateToIndex(targetIdx, true);
+            } else {
+              api.updateVisuals();
+            }
+          },
+
+          cancelEdit() {
+            clearTimeout(api.commitTimer);
+            if (!api.editing) return;
+            api.editing = false;
+            slotWrapEl.classList.remove('is-editing');
+            inputEl.classList.remove('is-editing');
+            if (document.activeElement === inputEl) {
+              inputEl.blur();
+            }
+            api.updateVisuals();
+          },
+
+          isEditing() {
+            return api.editing;
+          }
+        };
+
+        inputEl.addEventListener('input', () => {
+          const cleaned = toAsciiDigits(inputEl.value).slice(0, 2);
+          if (inputEl.value !== cleaned) {
+            inputEl.value = cleaned;
+          }
+          api.scheduleAutoCommit(cleaned);
+        });
+
+        inputEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            api.commitEdit(true);
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            api.cancelEdit();
+          } else if (e.key === 'Tab' && !e.shiftKey && onTabNext) {
+            e.preventDefault();
+            api.commitEdit(false);
+            onTabNext();
+          }
+        });
+
+        inputEl.addEventListener('blur', () => {
+          if (api.editing) {
+            api.commitEdit(false);
+          }
+        });
+
+        scrollEl.addEventListener('wheel', () => {
+          if (api.editing) api.commitEdit(true);
+          api.cancelAnimation();
+        }, { passive: true });
+
+        scrollEl.addEventListener('touchstart', () => {
+          if (api.isAnimating) api.cancelAnimation();
+        }, { passive: true });
+
+        scrollEl.addEventListener('scroll', () => {
+          if (api.isAnimating) return;
+
+          api.updateVisuals();
+
+          const snapped = Math.round(scrollEl.scrollTop / ITEM_H);
+          const normalized = ((snapped % count) + count) % count;
+          if (normalized !== api.value) {
+            api.value = normalized;
+            if (Date.now() > api.suppressUntil) {
+              onUserSelect(normalized);
+            }
+          }
+
+          if (snapped < count || snapped >= count * (CYCLES - 1)) {
+            api.recenterIfNeeded(true);
+          }
+
+          clearTimeout(api.settleTimer);
+          api.settleTimer = setTimeout(() => {
+            if (!api.isDragging && !api.isAnimating) {
+              api.recenterIfNeeded(false);
+            }
+          }, 140);
+        }, { passive: true });
+
+        // ลากเมาส์ขึ้น-ลงบนโน๊ตบุค
+        let startY = 0;
+        let startScroll = 0;
+
+        scrollEl.addEventListener('mousedown', (e) => {
+          if (e.button !== 0 || api.editing) return;
+          api.cancelAnimation();
+          api.isDragging = true;
+          api.dragMoved = false;
+          startY = e.clientY;
+          startScroll = scrollEl.scrollTop;
+          scrollEl.classList.add('dragging');
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!api.isDragging) return;
+          const dy = e.clientY - startY;
+          if (Math.abs(dy) > 5) api.dragMoved = true;
+          scrollEl.scrollTop = startScroll - dy;
+        });
+
+        window.addEventListener('mouseup', () => {
+          if (!api.isDragging) return;
+          api.isDragging = false;
+          scrollEl.classList.remove('dragging');
+          if (api.dragMoved) {
+            api.ignoreNextClick = true;
+            setTimeout(() => { api.ignoreNextClick = false; }, 120);
+            const targetIdx = Math.round(scrollEl.scrollTop / ITEM_H);
+            api.animateToIndex(targetIdx, true);
+          }
+        });
+
+        scrollEl.addEventListener('click', (e) => {
+          if (api.editing) return;
+          if (api.ignoreNextClick) {
+            api.ignoreNextClick = false;
+            return;
+          }
+          const itemEl = e.target.closest('.wheel-item');
+          const centerIdx = Math.round(scrollEl.scrollTop / ITEM_H);
+
+          if (itemEl) {
+            const clickedIdx = Number(itemEl.dataset.idx);
+            if (clickedIdx === centerIdx) {
+              api.openDirectEdit();
+            } else {
+              api.animateToIndex(clickedIdx, true);
+            }
+          } else {
+            const rect = scrollEl.getBoundingClientRect();
+            const relY = e.clientY - rect.top;
+            if (Math.abs(relY - rect.height / 2) <= ITEM_H * 0.55) {
+              api.openDirectEdit();
+            }
+          }
+        });
+
+        scrollEl.addEventListener('keydown', (e) => {
+          if (api.editing) return;
+          if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            const delta = e.key === 'ArrowUp' ? -1 : 1;
+            const currentIdx = Math.round(scrollEl.scrollTop / ITEM_H);
+            api.animateToIndex(currentIdx + delta, true);
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            api.openDirectEdit();
+          } else if (/^[0-9๐-๙]$/.test(e.key)) {
+            e.preventDefault();
+            api.openDirectEdit(toAsciiDigits(e.key));
+          }
+        });
+
+        return api;
+      }
+
+      const hourWheel = createWheelPicker(
+        hourSlotEl,
+        hourWheelEl,
+        hourTrackEl,
+        hourDirectInput,
+        24,
+        15,
+        () => applyWheelToActiveSlot(),
+        () => minuteWheel.openDirectEdit()
+      );
+
+      const minuteWheel = createWheelPicker(
+        minuteSlotEl,
+        minuteWheelEl,
+        minuteTrackEl,
+        minuteDirectInput,
+        60,
+        9,
+        () => applyWheelToActiveSlot(),
+        null
+      );
+
+      function applyWheelToActiveSlot() {
+        draftSlots[activeSlot] = { hh: hourWheel.value, mm: minuteWheel.value };
+        refreshModalUI();
+      }
+
+      function getSuggestedHM() {
+        const target = Math.ceil((Date.now() + 60 * 60 * 1000) / 60000) * 60000;
+        const p = getPartsInBangkok(target);
+        return { hh: p.hour, mm: p.minute };
+      }
+
+      function commitAnyActiveInput() {
+        if (hourWheel.isEditing()) hourWheel.commitEdit(true);
+        if (minuteWheel.isEditing()) minuteWheel.commitEdit(true);
+      }
+
+      function selectSlot(idx, smoothWheel = true) {
+        commitAnyActiveInput();
+        activeSlot = idx;
+        const current = draftSlots[activeSlot];
+        if (current) {
+          hourWheel.setValue(current.hh, smoothWheel);
+          minuteWheel.setValue(current.mm, smoothWheel);
+        } else {
+          const sug = getSuggestedHM();
+          hourWheel.setValue(sug.hh, smoothWheel);
+          minuteWheel.setValue(sug.mm, smoothWheel);
+        }
+        refreshModalUI();
+      }
+
+      function refreshModalUI() {
+        activeSlotTitle.textContent = `รอบที่ ${activeSlot + 1}`;
+        const curDraft = draftSlots[activeSlot];
+
+        if (curDraft) {
+          slotActionBtn.textContent = `ล้างรอบที่ ${activeSlot + 1}`;
+          slotActionBtn.classList.remove('accent');
+        } else {
+          slotActionBtn.textContent = `ตั้งเป็น ${pad(hourWheel.value)}:${pad(minuteWheel.value)} น.`;
+          slotActionBtn.classList.add('accent');
+        }
+
+        slotCards.forEach((card, i) => {
+          const val = draftSlots[i];
+          card.classList.toggle('active', i === activeSlot);
+          card.classList.toggle('is-empty', !val);
+          slotTimeEls[i].textContent = val ? `${pad(val.hh)}:${pad(val.mm)}` : 'ว่าง';
+        });
+      }
+
+      // อัปเดตนาฬิกาหลักทีละช่องเฉพาะหลักที่เปลี่ยน เพื่อความนิ่งสนิท
+      let lastAriaTime = '';
+      function render() {
+        const nowMs = Date.now();
+        const nowSecEpoch = Math.floor(nowMs / 1000);
+        const nowParts = getPartsInBangkok(nowMs);
+        const hStr = pad(nowParts.hour);
+        const mStr = pad(nowParts.minute);
+        const sStr = pad(nowParts.second);
+
+        mainTimeEl.classList.toggle('no-seconds', !state.showSeconds);
+
+        if (h1El.textContent !== hStr[0]) h1El.textContent = hStr[0];
+        if (h2El.textContent !== hStr[1]) h2El.textContent = hStr[1];
+        if (m1El.textContent !== mStr[0]) m1El.textContent = mStr[0];
+        if (m2El.textContent !== mStr[1]) m2El.textContent = mStr[1];
+        if (s1El.textContent !== sStr[0]) s1El.textContent = sStr[0];
+        if (s2El.textContent !== sStr[1]) s2El.textContent = sStr[1];
+
+        const ariaNow = state.showSeconds ? `${hStr}:${mStr}:${sStr}` : `${hStr}:${mStr}`;
+        if (ariaNow !== lastAriaTime && (!state.showSeconds || nowParts.second === 0)) {
+          lastAriaTime = ariaNow;
+          mainTimeEl.setAttribute('aria-label', ariaNow);
+        }
+
+        const warnSec = Math.max(1, state.warningMinutes) * 60;
+        let stateChanged = false;
+        let anyExpiredJustNow = false;
+        let anyWarningJustStarted = false;
+
+        for (let i = 0; i < MAX_SLOTS; i++) {
+          const ts = state.endTimestamps[i];
+          if (typeof ts !== 'number' || Number.isNaN(ts)) continue;
+          const remSec = Math.floor(ts / 1000) - nowSecEpoch;
+          if (remSec <= 0) {
+            state.endTimestamps[i] = null;
+            warnChimedSet.delete(ts);
+            stateChanged = true;
+            anyExpiredJustNow = true;
+          }
+        }
+
+        if (stateChanged) saveState();
+
+        const activeUnique = Array.from(
+          new Set(state.endTimestamps.filter((ts) => typeof ts === 'number' && !Number.isNaN(ts)))
+        ).sort((a, b) => a - b);
+
+        activeCountBadge.textContent = String(activeUnique.length);
+        activeCountBadge.classList.toggle('has-items', activeUnique.length > 0);
+
+        let isWarning = false;
+        activeUnique.forEach((ts) => {
+          const remSec = Math.floor(ts / 1000) - nowSecEpoch;
+          if (remSec > 0 && remSec <= warnSec) {
+            isWarning = true;
+            if (!warnChimedSet.has(ts)) {
+              warnChimedSet.add(ts);
+              anyWarningJustStarted = true;
+            }
+          }
+        });
+
+        if (anyExpiredJustNow) {
+          playChime([
+            { freq: 523.25, start: 0, duration: 0.45 },
+            { freq: 440, start: 0.42, duration: 0.45 },
+            { freq: 392, start: 0.84, duration: 0.9 }
+          ]);
+        } else if (anyWarningJustStarted) {
+          playChime([
+            { freq: 587.33, start: 0, duration: 0.35 },
+            { freq: 783.99, start: 0.32, duration: 0.55 }
+          ]);
+        }
+
+        document.body.classList.toggle('state-warning', isWarning);
+      }
+
+      // เปิด-ปิดหน้าต่างตั้งเวลา
+      function openModal() {
+        // ยืนยันธีมปัจจุบันให้เรียบร้อยหากค้างอนิเมชันอยู่
+        if (themeAnimRaf) applyTheme(themeProgress >= 0.5 ? 'light' : 'dark', true);
+
+        const nowSec = Math.floor(Date.now() / 1000);
+        draftSlots = state.endTimestamps.map((ts) => {
+          if (typeof ts === 'number' && !Number.isNaN(ts) && Math.floor(ts / 1000) > nowSec) {
+            const p = getPartsInBangkok(ts);
+            return { hh: p.hour, mm: p.minute };
+          }
+          return null;
+        });
+
+        const firstActive = draftSlots.findIndex((s) => s !== null);
+        activeSlot = firstActive !== -1 ? firstActive : 0;
+
+        warningMinutesInput.value = state.warningMinutes;
+        showSecondsToggle.checked = state.showSeconds;
+        soundToggle.checked = state.soundEnabled;
+
+        clearTimeout(idleTimer);
+        clearTimeout(hideControlsTimer);
+        document.body.classList.remove('idle');
+        document.body.classList.add('modal-open');
+        modalBackdrop.classList.add('open');
+
+        selectSlot(activeSlot, false);
+        requestAnimationFrame(() => {
+          hourWheel.updateVisuals();
+          minuteWheel.updateVisuals();
+        });
+      }
+
+      function closeModal() {
+        commitAnyActiveInput();
+        document.body.classList.remove('modal-open');
+        modalBackdrop.classList.remove('open');
+
+        if (lastInputType === 'mouse') {
+          if (!isNearControls(lastMouseX, lastMouseY)) {
+            setControlsVisible(false);
+          } else {
+            setControlsVisible(true);
+          }
+          resetMouseIdle();
+        }
+      }
+
+      openSettingsBtn.addEventListener('click', openModal);
+      closeModalBtn.addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      slotCards.forEach((card, idx) => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.slot-card-clear')) return;
+          selectSlot(idx, true);
+        });
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectSlot(idx, true);
+          }
+        });
+      });
+
+      slotClearBtns.forEach((btn, idx) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          commitAnyActiveInput();
+          draftSlots[idx] = null;
+          refreshModalUI();
+        });
+      });
+
+      slotActionBtn.addEventListener('click', () => {
+        commitAnyActiveInput();
+        if (draftSlots[activeSlot]) {
+          draftSlots[activeSlot] = null;
+        } else {
+          draftSlots[activeSlot] = { hh: hourWheel.value, mm: minuteWheel.value };
+        }
+        refreshModalUI();
+      });
+
+      function stepWarn(delta) {
+        const cur = parseInt(warningMinutesInput.value, 10) || 10;
+        warningMinutesInput.value = Math.min(180, Math.max(1, cur + delta));
+      }
+
+      warnMinusBtn.addEventListener('click', () => stepWarn(-1));
+      warnPlusBtn.addEventListener('click', () => stepWarn(1));
+
+      saveSettingsBtn.addEventListener('click', () => {
+        commitAnyActiveInput();
+
+        const warnVal = Math.min(180, Math.max(1, parseInt(warningMinutesInput.value, 10) || 10));
+        state.warningMinutes = warnVal;
+        state.showSeconds = showSecondsToggle.checked;
+        state.soundEnabled = soundToggle.checked;
+
+        if (state.soundEnabled) ensureAudioCtx();
+
+        const nowMs = Date.now();
+        const nowSec = Math.floor(nowMs / 1000);
+        const newSlots = [];
+        const uniqueActive = new Set();
+
+        for (let i = 0; i < MAX_SLOTS; i++) {
+          const s = draftSlots[i];
+          if (s) {
+            const ts = resolveEndTimeFromHM(s.hh, s.mm, nowMs);
+            newSlots.push(ts);
+            uniqueActive.add(ts);
+          } else {
+            newSlots.push(null);
+          }
+        }
+
+        state.endTimestamps = newSlots;
+        warnChimedSet.clear();
+        uniqueActive.forEach((ts) => {
+          if (Math.floor(ts / 1000) - nowSec <= warnVal * 60) {
+            warnChimedSet.add(ts);
+          }
+        });
+
+        saveState();
+        closeModal();
+        render();
+      });
+
+      clearAllBtn.addEventListener('click', () => {
+        commitAnyActiveInput();
+        draftSlots = Array(MAX_SLOTS).fill(null);
+        state.endTimestamps = Array(MAX_SLOTS).fill(null);
+        warnChimedSet.clear();
+        saveState();
+        closeModal();
+        render();
+      });
+
+      // ปุ่มเต็มจอแบบเฉพาะสัญลักษณ์ สลับไอคอนเข้า/ออก
+      function toggleFullscreen() {
+        const doc = document;
+        const el = document.documentElement;
+        if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
+          if (el.requestFullscreen) {
+            el.requestFullscreen().catch(() => {});
+          } else if (el.webkitRequestFullscreen) {
+            try { el.webkitRequestFullscreen(); } catch {}
+          }
+        } else {
+          if (doc.exitFullscreen) doc.exitFullscreen().catch(() => {});
+          else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+        }
+      }
+
+      function updateFsButton() {
+        const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        const label = isFs ? 'ออกจากเต็มจอ' : 'เต็มจอ';
+        fullscreenBtn.title = `${label} (คีย์ลัด: F)`;
+        fullscreenBtn.setAttribute('aria-label', label);
+        fsIcon.innerHTML = isFs
+          ? '<path d="M4 14h6v6m10-10h-6V4m0 6 7-7M3 21l7-7"></path>'
+          : '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>';
+      }
+
+      fullscreenBtn.addEventListener('click', toggleFullscreen);
+      document.addEventListener('fullscreenchange', updateFsButton);
+      document.addEventListener('webkitfullscreenchange', updateFsButton);
+
+      // ป้องกันหน้าจอดับอัตโนมัติ (Wake Lock API)
+      async function requestWakeLock() {
+        if (!('wakeLock' in navigator)) return;
+        try {
+          wakeLock = await navigator.wakeLock.request('screen');
+        } catch {
+          wakeLock = null;
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          requestWakeLock();
+          render();
+        }
+      });
+
+      // คีย์ลัดสำหรับผู้คุมสอบ
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT') {
+          if (e.key === 'Escape' && !hourWheel.isEditing() && !minuteWheel.isEditing()) {
+            closeModal();
+          }
+          return;
+        }
+        const key = e.key.toLowerCase();
+        if (key === 't') {
+          if (modalBackdrop.classList.contains('open')) {
+            applyTheme(state.theme === 'dark' ? 'light' : 'dark', true);
+          } else {
+            animateThemeTo(themeProgress < 0.5 ? 1 : 0, 1);
+          }
+        } else if (key === 'f') {
+          toggleFullscreen();
+        } else if (key === 's') {
+          if (modalBackdrop.classList.contains('open')) closeModal();
+          else openModal();
+        } else if (key === 'escape') {
+          closeModal();
+        }
+      });
+
+      // เริ่มทำงาน
+      applyTheme(state.theme, false);
+      updateFsButton();
+      requestWakeLock();
+      render();
+      setInterval(render, 200);
+    })();
+  </script>
+</body>
+</html>
