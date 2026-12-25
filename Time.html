@@ -11,7 +11,7 @@
   <title>นาฬิกาคุมสอบ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Nunito:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
       --sw-w: 66px;
@@ -207,6 +207,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
       touch-action: none;
       overscroll-behavior: none;
       padding:
@@ -224,7 +225,7 @@
       color: var(--text-warning);
     }
 
-    /* นาฬิกาหลัก: แยกช่องคงที่รายตัวและกระชับระยะห่างให้พอดี ไม่ห่างและไม่ทับกัน */
+    /* นาฬิกาหลัก: เพิ่มความหนาของตัวเลขเวลา (900 + ขอบเสริมเนียนๆ) และจัดช่องไฟให้สมดุล */
     .main-time {
       display: inline-flex;
       align-items: baseline;
@@ -232,7 +233,9 @@
       font-family: var(--font-clock);
       font-size: clamp(2.4rem, min(22.5vw, 45vh), 29rem);
       font-size: clamp(2.4rem, min(22.5vw, 45dvh), 29rem);
-      font-weight: 700;
+      font-weight: 900;
+      -webkit-text-stroke: 0.008em currentColor;
+      paint-order: stroke fill;
       line-height: 1;
       letter-spacing: 0;
       font-variant-numeric: tabular-nums;
@@ -247,15 +250,40 @@
 
     .digit-slot {
       display: inline-block;
-      width: 0.59em;
-      flex: 0 0 0.59em;
+      width: 0.62em;
+      flex: 0 0 0.62em;
       text-align: center;
+    }
+
+    /* ช่องชั่วโมง/นาทีสำหรับอนิเมชันสไตล์ iPhone StandBy — ไม่ตัดขอบเพื่อให้ตัวเลขพุ่งทะลุขึ้นขอบบนและโผล่จากขอบล่างหน้าจอ */
+    .digit-slot.rolling-slot {
+      position: relative;
+    }
+
+    .digit-sizer {
+      display: block;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .digit-layer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      line-height: 1;
+      text-align: center;
+      pointer-events: none;
+      transform: translate3d(0, 0, 0);
+      transform-origin: center center;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
     }
 
     .colon-slot {
       display: inline-block;
-      width: 0.24em;
-      flex: 0 0 0.24em;
+      width: 0.25em;
+      flex: 0 0 0.25em;
       text-align: center;
       position: relative;
       top: -0.06em;
@@ -265,7 +293,7 @@
       display: inline-flex;
       align-items: baseline;
       font-size: 0.52em;
-      font-weight: 600;
+      font-weight: 800;
       opacity: 0.78;
       margin-left: 0.01em;
     }
@@ -274,7 +302,7 @@
       display: none;
     }
 
-    /* แถบควบคุมมุมขวาบนสไตล์ Liquid Glass พร้อมอนิเมชันเบลอจางหายแบบ iOS */
+    /* แถบควบคุมมุมขวาบนสไตล์ Liquid Glass พร้อมอนิเมชันเบลอจางหายแบบ iOS และรองรับการลากต่อเนื่อง 1:1 */
     .controls {
       position: fixed;
       top: max(18px, env(safe-area-inset-top));
@@ -294,7 +322,7 @@
       opacity: 0;
       filter: blur(18px);
       pointer-events: none;
-      transform: translateY(-10px) scale(0.92);
+      transform: translate3d(0, -14px, 0) scale(0.92);
       transform-origin: top right;
       will-change: opacity, filter, transform;
       transition:
@@ -307,22 +335,27 @@
       opacity: 1;
       filter: blur(0px);
       pointer-events: auto;
-      transform: translateY(0) scale(1);
+      transform: translate3d(0, 0, 0) scale(1);
       transition:
         opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
         filter 0.42s cubic-bezier(0.22, 1, 0.36, 1),
         transform 0.42s cubic-bezier(0.22, 1.06, 0.36, 1);
     }
 
+    /* ปิด CSS transition ชั่วคราวระหว่างค่อยๆ ลากลง/ปัดขึ้น เพื่อให้ติดตามนิ้วลื่นๆ 1:1 */
+    .controls.is-scrubbing {
+      transition: none !important;
+    }
+
     body.modal-open .controls {
-      opacity: 0;
-      filter: blur(18px);
-      pointer-events: none;
-      transform: translateY(-10px) scale(0.92);
+      opacity: 0 !important;
+      filter: blur(18px) !important;
+      pointer-events: none !important;
+      transform: translate3d(0, -14px, 0) scale(0.92) !important;
       transition:
         opacity 0.42s cubic-bezier(0.32, 0.72, 0, 1),
         filter 0.42s cubic-bezier(0.32, 0.72, 0, 1),
-        transform 0.42s cubic-bezier(0.32, 0.72, 0, 1);
+        transform 0.42s cubic-bezier(0.32, 0.72, 0, 1) !important;
     }
 
     /* ปุ่มสไลด์สลับโหมดมืด / สว่าง สไตล์ Liquid Glass — รองรับการลากต่อเนื่องลื่นๆ */
@@ -1346,14 +1379,26 @@
 </head>
 <body>
 
-  <!-- หน้าจอแสดงนาฬิกาหลัก: แยกช่องคงที่ให้แต่ละตัวเลขและ : มีตำแหน่งของตัวเอง -->
+  <!-- หน้าจอแสดงนาฬิกาหลัก: ชั่วโมงและนาทีใช้อนิเมชันแบบ iPhone StandBy พร้อมเฟดและเบลอ ส่วนวินาทีเปลี่ยนทันทีแบบเดิม -->
   <main class="stage" id="stage">
     <div class="main-time" id="mainTime" role="timer" aria-live="off">
-      <span class="digit-slot" id="h1" aria-hidden="true">-</span>
-      <span class="digit-slot" id="h2" aria-hidden="true">-</span>
+      <span class="digit-slot rolling-slot" id="h1" aria-hidden="true">
+        <span class="digit-sizer">0</span>
+        <span class="digit-layer">-</span>
+      </span>
+      <span class="digit-slot rolling-slot" id="h2" aria-hidden="true">
+        <span class="digit-sizer">0</span>
+        <span class="digit-layer">-</span>
+      </span>
       <span class="colon-slot" id="c1" aria-hidden="true">:</span>
-      <span class="digit-slot" id="m1" aria-hidden="true">-</span>
-      <span class="digit-slot" id="m2" aria-hidden="true">-</span>
+      <span class="digit-slot rolling-slot" id="m1" aria-hidden="true">
+        <span class="digit-sizer">0</span>
+        <span class="digit-layer">-</span>
+      </span>
+      <span class="digit-slot rolling-slot" id="m2" aria-hidden="true">
+        <span class="digit-sizer">0</span>
+        <span class="digit-layer">-</span>
+      </span>
       <span class="sec-group" id="secGroup" aria-hidden="true">
         <span class="colon-slot" id="c2">:</span>
         <span class="digit-slot" id="s1">-</span>
@@ -1362,7 +1407,7 @@
     </div>
   </main>
 
-  <!-- แถบปุ่มมุมขวาบนสไตล์ Liquid Glass (เริ่มต้นซ่อนอยู่ + เบลอจางหายแบบ iOS) -->
+  <!-- แถบปุ่มมุมขวาบนสไตล์ Liquid Glass (ค่อยๆ ลากลงเพื่อแสดง / ปัดขึ้นเพื่อซ่อนแบบ 1:1 + เบลอแบบ iOS) -->
   <div class="controls" id="controlsBar">
     <!-- ปุ่มสไลด์สลับโหมดมืด / โหมดสว่าง แบบค่อยๆ สไลด์เปลี่ยนสีต่อเนื่อง -->
     <button
@@ -1599,7 +1644,16 @@
       const HIDE_GRACE_MS = 180;
       const PROXIMITY_LEFT = 140;
       const PROXIMITY_BOTTOM = 110;
-      const SWIPE_THRESHOLD = 38;
+      const CONTROLS_DRAG_RANGE = 115; // ระยะลาก (px) จากซ่อนสุดไปแสดงชัดสุด
+
+      // พารามิเตอร์อนิเมชันชั่วโมงและนาทีแบบ iPhone StandBy (ฟิสิกส์สปริงจริง + เฟดและเบลอแบบ iOS)
+      const STANDBY_OUT_MS = 420;
+      const STANDBY_IN_MS = 760;
+      const STANDBY_IN_OFFSET_MS = 60; // ให้ตัวเก่าเริ่มจางและเบลอก่อนเล็กน้อยแล้วตัวใหม่ค่อยเลื่อนเข้า
+      const STANDBY_STAGGER_MS = 42;
+      const STANDBY_BLUR_PX = 22;      // ระดับความเบลอสูงสุดแบบ iOS (px)
+      const SPRING_ZETA = 0.72;
+      const SPRING_OMEGA = 10.8;
 
       let bangkokFmt = null;
       try {
@@ -1638,11 +1692,16 @@
       let idleTimer = null;
       let hideControlsTimer = null;
       let controlsVisible = false;
+      let controlsProgress = 0; // 0 = ซ่อน+เบลอ, 1 = แสดงชัดสุด
+      let controlsRubberY = 0;
+      let controlsAnimRaf = null;
       let lastInputType = null;
       let lastMouseX = -999;
       let lastMouseY = -999;
       let wakeLock = null;
       let audioCtx = null;
+      let tickTimer = null;
+      let hasRenderedClock = false;
 
       let draftSlots = Array(MAX_SLOTS).fill(null);
       let activeSlot = 0;
@@ -1658,6 +1717,17 @@
       let lastDragX = 0;
       let lastDragTime = 0;
       let dragVelocityX = 0;
+
+      // สถานะค่อยๆ ลากลงเพื่อแสดง / ปัดขึ้นเพื่อซ่อน แถบปุ่มมุมขวาบน
+      let cGestureCandidate = false;
+      let cDragging = false;
+      let cSource = null; // 'touch' | 'mouse' | 'pen'
+      let cStartX = 0;
+      let cStartY = 0;
+      let cStartProgress = 0;
+      let cLastY = 0;
+      let cLastTime = 0;
+      let cVelocityY = 0;
 
       const warnChimedSet = new Set();
       const warnSecInit = state.warningMinutes * 60;
@@ -1758,6 +1828,170 @@
       }
 
       /* =====================================================================
+       * อนิเมชันตัวเลขชั่วโมง/นาที สไตล์ iPhone StandBy + เฟดและเบลอแบบ iOS
+       * ตัวเก่าค่อยๆ จาง เบลอ และพุ่งออกขอบบน / ตัวใหม่เบลอจางแล้วค่อยๆ ชัดพร้อมสปริง
+       * รันบน GPU Compositor เต็มเฟรมเรตหน้าจอ (60 / 90 / 120 FPS)
+       * ===================================================================== */
+      function evalSpring(tSec) {
+        if (tSec <= 0) return 0;
+        const wd = SPRING_OMEGA * Math.sqrt(1 - SPRING_ZETA * SPRING_ZETA);
+        const env = Math.exp(-SPRING_ZETA * SPRING_OMEGA * tSec);
+        return 1 - env * (Math.cos(wd * tSec) + ((SPRING_ZETA * SPRING_OMEGA) / wd) * Math.sin(wd * tSec));
+      }
+
+      function buildStandbyOutKeyframes(travelPx) {
+        const steps = 48;
+        const frames = [];
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          const progress = 1 - Math.pow(1 - u, 2.5);
+          const y = -progress * travelPx;
+          const scale = lerp(1, 0.92, smoothstep(0, 1, u));
+          const opacity = i === steps ? 0 : 1 - smoothstep(0, 0.85, u);
+          const blurPx = Math.pow(u, 1.15) * STANDBY_BLUR_PX;
+          frames.push({
+            offset: u,
+            opacity: Number(opacity.toFixed(3)),
+            filter: `blur(${blurPx.toFixed(2)}px)`,
+            transform: `translate3d(0, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`
+          });
+        }
+        return frames;
+      }
+
+      function buildStandbyInKeyframes(travelPx) {
+        const steps = 72;
+        const durSec = STANDBY_IN_MS / 1000;
+        const frames = [];
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          const y = i === steps ? 0 : (1 - evalSpring(u * durSec)) * travelPx;
+          const opacity = i === steps ? 1 : smoothstep(0.02, 0.58, u);
+          const blurPx = i === steps ? 0 : (1 - smoothstep(0.04, 0.68, u)) * STANDBY_BLUR_PX;
+          const scale = i === steps ? 1 : lerp(0.92, 1, smoothstep(0, 0.62, u));
+          frames.push({
+            offset: u,
+            opacity: Number(opacity.toFixed(3)),
+            filter: i === steps ? 'blur(0px)' : `blur(${blurPx.toFixed(2)}px)`,
+            transform: `translate3d(0, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`
+          });
+        }
+        return frames;
+      }
+
+      function createRollingDigit(slotEl) {
+        let currentLayer = slotEl.querySelector('.digit-layer');
+        let currentChar = currentLayer ? currentLayer.textContent : '-';
+        let activeAnims = [];
+        let staleLayers = [];
+
+        function cleanupAll() {
+          activeAnims.forEach((a) => {
+            try { a.cancel(); } catch {}
+          });
+          activeAnims = [];
+          staleLayers.forEach((el) => {
+            if (el && el.parentNode) el.parentNode.removeChild(el);
+          });
+          staleLayers = [];
+          if (currentLayer) {
+            currentLayer.style.opacity = '';
+            currentLayer.style.filter = '';
+            currentLayer.style.transform = 'translate3d(0, 0, 0)';
+            currentLayer.style.willChange = 'auto';
+          }
+        }
+
+        function setInstant(char) {
+          cleanupAll();
+          currentChar = char;
+          if (!currentLayer) {
+            currentLayer = document.createElement('span');
+            currentLayer.className = 'digit-layer';
+            slotEl.appendChild(currentLayer);
+          }
+          currentLayer.textContent = char;
+          currentLayer.style.opacity = '';
+          currentLayer.style.filter = '';
+          currentLayer.style.transform = 'translate3d(0, 0, 0)';
+        }
+
+        function rollTo(char, staggerMs = 0) {
+          if (char === currentChar) return;
+          if (currentChar === '-' || !currentLayer || typeof currentLayer.animate !== 'function') {
+            setInstant(char);
+            return;
+          }
+
+          cleanupAll();
+
+          const vh = window.innerHeight || 800;
+          const slotH = slotEl.offsetHeight || vh * 0.42;
+          // ระยะทางพอดีสำหรับพุ่งพ้นขอบบนจอและโผล่จากขอบล่างจอโดยไม่ทิ้งช่องว่างนานเกินไป
+          const travelPx = Math.round(vh * 0.56 + slotH * 0.62);
+
+          const outEl = currentLayer;
+          const inEl = document.createElement('span');
+          inEl.className = 'digit-layer';
+          inEl.textContent = char;
+          inEl.style.opacity = '0';
+          inEl.style.filter = `blur(${STANDBY_BLUR_PX}px)`;
+          inEl.style.transform = `translate3d(0, ${travelPx}px, 0) scale(0.92)`;
+          inEl.style.willChange = 'transform, opacity, filter';
+
+          outEl.style.opacity = '1';
+          outEl.style.filter = 'blur(0px)';
+          outEl.style.transform = 'translate3d(0, 0, 0) scale(1)';
+          outEl.style.willChange = 'transform, opacity, filter';
+
+          slotEl.appendChild(inEl);
+          currentLayer = inEl;
+          currentChar = char;
+          staleLayers.push(outEl);
+
+          const outAnim = outEl.animate(buildStandbyOutKeyframes(travelPx), {
+            duration: STANDBY_OUT_MS,
+            delay: staggerMs,
+            easing: 'linear',
+            fill: 'both'
+          });
+
+          const inAnim = inEl.animate(buildStandbyInKeyframes(travelPx), {
+            duration: STANDBY_IN_MS,
+            delay: staggerMs + STANDBY_IN_OFFSET_MS,
+            easing: 'linear',
+            fill: 'both'
+          });
+
+          activeAnims.push(outAnim, inAnim);
+
+          outAnim.onfinish = () => {
+            if (outEl.parentNode) outEl.parentNode.removeChild(outEl);
+            staleLayers = staleLayers.filter((el) => el !== outEl);
+            activeAnims = activeAnims.filter((a) => a !== outAnim);
+          };
+
+          inAnim.onfinish = () => {
+            if (currentLayer === inEl) {
+              inEl.style.opacity = '';
+              inEl.style.filter = '';
+              inEl.style.transform = 'translate3d(0, 0, 0)';
+              inEl.style.willChange = 'auto';
+            }
+            try { inAnim.cancel(); } catch {}
+            activeAnims = activeAnims.filter((a) => a !== inAnim);
+          };
+        }
+
+        return { setInstant, rollTo, getChar: () => currentChar };
+      }
+
+      const h1Roller = createRollingDigit(h1El);
+      const h2Roller = createRollingDigit(h2El);
+      const m1Roller = createRollingDigit(m1El);
+      const m2Roller = createRollingDigit(m2El);
+
+      /* =====================================================================
        * สไลด์โหมดมืด ↔ สว่าง แบบต่อเนื่องลื่นไหล 60/120fps
        * ===================================================================== */
       const SCRUB_VARS = [
@@ -1781,8 +2015,8 @@
       function getSwitchMaxTravel() {
         const thumbW = switchThumbEl.offsetWidth || 30;
         const innerW = themeSwitch.clientWidth || 64;
-        const pad = parseFloat(getComputedStyle(switchThumbEl).left) || 3;
-        return Math.max(1, innerW - thumbW - pad * 2);
+        const padPx = parseFloat(getComputedStyle(switchThumbEl).left) || 3;
+        return Math.max(1, innerW - thumbW - padPx * 2);
       }
 
       function clearThemeInlineOverrides() {
@@ -1981,13 +2215,177 @@
       });
 
       /* =====================================================================
-       * ระบบแสดง/ซ่อนแถบปุ่มมุมขวาบน + ล็อกหน้าจอไม่ให้เลื่อนขึ้นลง
+       * ระบบแสดง/ซ่อนแถบปุ่มมุมขวาบน แบบค่อยๆ ลากลง/ปัดขึ้นต่อเนื่อง 1:1
        * ===================================================================== */
+      function clearControlsInline() {
+        controlsEl.style.opacity = '';
+        controlsEl.style.filter = '';
+        controlsEl.style.transform = '';
+        controlsEl.style.pointerEvents = '';
+      }
+
+      function applyControlsProgress(p, rubberY = 0) {
+        const t = clamp01(p);
+        controlsProgress = t;
+        controlsRubberY = rubberY;
+        const blurPx = (1 - t) * 18;
+        const ty = lerp(-14, 0, t) + rubberY;
+        const sc = lerp(0.92, 1, t);
+        const op = Math.pow(t, 1.05);
+
+        controlsEl.style.opacity = op.toFixed(3);
+        controlsEl.style.filter = `blur(${blurPx.toFixed(2)}px)`;
+        controlsEl.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0) scale(${sc.toFixed(3)})`;
+        controlsEl.style.pointerEvents = 'none';
+      }
+
+      function commitControlsClass(visible) {
+        controlsVisible = Boolean(visible);
+        controlsProgress = controlsVisible ? 1 : 0;
+        controlsRubberY = 0;
+        controlsEl.classList.toggle('is-visible', controlsVisible);
+        clearControlsInline();
+        // บังคับ reflow หนึ่งเฟรมก่อนปลด .is-scrubbing เพื่อกัน transition กระตุก
+        void controlsEl.offsetWidth;
+        controlsEl.classList.remove('is-scrubbing');
+      }
+
       function setControlsVisible(visible) {
         clearTimeout(hideControlsTimer);
         hideControlsTimer = null;
+        if (controlsAnimRaf) {
+          cancelAnimationFrame(controlsAnimRaf);
+          controlsAnimRaf = null;
+        }
+        clearControlsInline();
+        controlsEl.classList.remove('is-scrubbing');
         controlsVisible = Boolean(visible);
+        controlsProgress = controlsVisible ? 1 : 0;
+        controlsRubberY = 0;
         controlsEl.classList.toggle('is-visible', controlsVisible);
+      }
+
+      function animateControlsTo(targetP) {
+        clearTimeout(hideControlsTimer);
+        hideControlsTimer = null;
+        if (controlsAnimRaf) {
+          cancelAnimationFrame(controlsAnimRaf);
+          controlsAnimRaf = null;
+        }
+
+        const fromP = controlsProgress;
+        const fromRubber = controlsRubberY;
+        const dist = Math.abs(targetP - fromP);
+        if (dist < 0.005 && Math.abs(fromRubber) < 0.5) {
+          commitControlsClass(targetP >= 0.5);
+          return;
+        }
+
+        const duration = Math.max(200, Math.min(460, 170 + dist * 310));
+        const startTime = performance.now();
+        controlsEl.classList.add('is-scrubbing');
+
+        const step = (now) => {
+          const u = clamp01((now - startTime) / duration);
+          const eased = 1 - Math.pow(1 - u, 3.2);
+          const p = lerp(fromP, targetP, eased);
+          const r = lerp(fromRubber, 0, eased);
+          applyControlsProgress(p, r);
+
+          if (u < 1) {
+            controlsAnimRaf = requestAnimationFrame(step);
+          } else {
+            controlsAnimRaf = null;
+            commitControlsClass(targetP >= 0.5);
+          }
+        };
+
+        controlsAnimRaf = requestAnimationFrame(step);
+      }
+
+      function beginControlsCandidate(x, y, source) {
+        cGestureCandidate = true;
+        cDragging = false;
+        cSource = source;
+        cStartX = x;
+        cStartY = y;
+        cStartProgress = controlsProgress;
+        cLastY = y;
+        cLastTime = performance.now();
+        cVelocityY = 0;
+      }
+
+      function updateControlsDrag(x, y) {
+        if (!cGestureCandidate && !cDragging) return false;
+
+        const now = performance.now();
+        const dt = Math.max(4, now - cLastTime);
+        const instVy = (y - cLastY) / dt;
+        cVelocityY = cVelocityY * 0.35 + instVy * 0.65;
+        cLastY = y;
+        cLastTime = now;
+
+        const dx = x - cStartX;
+        const dy = y - cStartY;
+
+        if (!cDragging) {
+          if (Math.abs(dx) >= 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            cGestureCandidate = false;
+            cSource = null;
+            return false;
+          }
+          if (Math.abs(dy) >= 6 && Math.abs(dy) > Math.abs(dx) * 1.15) {
+            if (controlsAnimRaf) {
+              cancelAnimationFrame(controlsAnimRaf);
+              controlsAnimRaf = null;
+            }
+            clearTimeout(hideControlsTimer);
+            hideControlsTimer = null;
+            cDragging = true;
+            cGestureCandidate = false;
+            cStartProgress = controlsProgress;
+            cStartY = y;
+            controlsEl.classList.add('is-scrubbing');
+            applyControlsProgress(cStartProgress, controlsRubberY);
+          } else {
+            return false;
+          }
+        }
+
+        const dragDy = y - cStartY;
+        const rawP = cStartProgress + dragDy / CONTROLS_DRAG_RANGE;
+        const clampedP = clamp01(rawP);
+        const rubberY = rawP > 1
+          ? Math.min(14, (rawP - 1) * CONTROLS_DRAG_RANGE * 0.22)
+          : rawP < 0
+            ? Math.max(-6, rawP * CONTROLS_DRAG_RANGE * 0.14)
+            : 0;
+        applyControlsProgress(clampedP, rubberY);
+        return true;
+      }
+
+      function endControlsDrag(cancelled = false) {
+        cGestureCandidate = false;
+        if (!cDragging) {
+          cSource = null;
+          return false;
+        }
+        cDragging = false;
+        cSource = null;
+
+        let targetP;
+        if (cancelled) {
+          targetP = controlsProgress >= 0.5 ? 1 : 0;
+        } else if (cVelocityY > 0.35) {
+          targetP = 1;
+        } else if (cVelocityY < -0.35) {
+          targetP = 0;
+        } else {
+          const projected = controlsProgress + (cVelocityY * 180) / CONTROLS_DRAG_RANGE;
+          targetP = projected >= 0.5 ? 1 : 0;
+        }
+        animateControlsTo(targetP);
+        return true;
       }
 
       function isNearControls(x, y) {
@@ -2004,10 +2402,10 @@
       }
 
       function scheduleMouseHideControls() {
-        if (hideControlsTimer || !controlsVisible) return;
+        if (hideControlsTimer || !controlsVisible || cDragging || controlsAnimRaf) return;
         hideControlsTimer = setTimeout(() => {
           hideControlsTimer = null;
-          if (!isThemePointerDown && !isThemeScrubbing) {
+          if (!isThemePointerDown && !isThemeScrubbing && !cDragging) {
             setControlsVisible(false);
           }
         }, HIDE_GRACE_MS);
@@ -2019,76 +2417,108 @@
         if (!modalBackdrop.classList.contains('open')) {
           idleTimer = setTimeout(() => {
             document.body.classList.add('idle');
-            if (lastInputType === 'mouse' && !isThemePointerDown && !isThemeScrubbing) {
+            if (lastInputType === 'mouse' && !isThemePointerDown && !isThemeScrubbing && !cDragging) {
               setControlsVisible(false);
             }
           }, IDLE_DELAY_MS);
         }
       }
 
-      document.addEventListener('pointermove', (e) => {
-        if (e.pointerType !== 'mouse') return;
-        lastInputType = 'mouse';
-        lastMouseX = e.clientX;
-        lastMouseY = e.clientY;
-        resetMouseIdle();
-
-        if (modalBackdrop.classList.contains('open')) return;
-
-        if (isNearControls(e.clientX, e.clientY) || isThemePointerDown || isThemeScrubbing) {
-          setControlsVisible(true);
-        } else {
-          scheduleMouseHideControls();
-        }
-      }, { passive: true });
-
+      // เมาส์: ขยับเข้ามุมขวาบนแสดง/ซ่อนเหมือนเดิม + รองรับคลิกลากพื้นหลังลง/ขึ้นแบบค่อยๆ แสดง/ซ่อน
       document.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'mouse') {
           lastInputType = 'mouse';
           lastMouseX = e.clientX;
           lastMouseY = e.clientY;
           resetMouseIdle();
+
+          if (
+            e.button === 0 &&
+            !modalBackdrop.classList.contains('open') &&
+            !e.target.closest('.controls')
+          ) {
+            beginControlsCandidate(e.clientX, e.clientY, 'mouse');
+          }
+        } else if (e.pointerType === 'pen') {
+          lastInputType = 'touch';
+          clearTimeout(idleTimer);
+          document.body.classList.remove('idle');
+          if (
+            !modalBackdrop.classList.contains('open') &&
+            !e.target.closest('.theme-switch') &&
+            (controlsProgress >= 0.1 || e.clientX >= window.innerWidth * 0.5)
+          ) {
+            beginControlsCandidate(e.clientX, e.clientY, 'pen');
+          }
         }
       }, { passive: true });
 
+      document.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'mouse') {
+          lastInputType = 'mouse';
+          lastMouseX = e.clientX;
+          lastMouseY = e.clientY;
+          resetMouseIdle();
+
+          if (cSource === 'mouse' && (cGestureCandidate || cDragging)) {
+            updateControlsDrag(e.clientX, e.clientY);
+            if (cDragging) return;
+          }
+
+          if (modalBackdrop.classList.contains('open') || cDragging || controlsAnimRaf) return;
+
+          if (isNearControls(e.clientX, e.clientY) || isThemePointerDown || isThemeScrubbing) {
+            if (!controlsVisible) setControlsVisible(true);
+            else {
+              clearTimeout(hideControlsTimer);
+              hideControlsTimer = null;
+            }
+          } else {
+            scheduleMouseHideControls();
+          }
+        } else if (e.pointerType === 'pen' && cSource === 'pen') {
+          updateControlsDrag(e.clientX, e.clientY);
+        }
+      }, { passive: true });
+
+      document.addEventListener('pointerup', (e) => {
+        if (e.pointerType === 'mouse' && cSource === 'mouse') {
+          endControlsDrag(false);
+        } else if (e.pointerType === 'pen' && cSource === 'pen') {
+          endControlsDrag(false);
+        }
+      });
+
+      document.addEventListener('pointercancel', (e) => {
+        if ((e.pointerType === 'mouse' && cSource === 'mouse') || (e.pointerType === 'pen' && cSource === 'pen')) {
+          endControlsDrag(true);
+        }
+      });
+
       document.addEventListener('mouseleave', () => {
-        if (lastInputType === 'mouse' && !isThemePointerDown && !isThemeScrubbing) {
+        if (lastInputType === 'mouse' && !isThemePointerDown && !isThemeScrubbing && !cDragging) {
           scheduleMouseHideControls();
         }
       });
 
-      // ไอแพด/มือถือ: ปัดลงครึ่งขวาแสดงปุ่ม / ปัดขึ้นครึ่งขวาเบลอจางหาย + ล็อกการเลื่อนหน้าจอหลัก
-      let swipeStartX = null;
-      let swipeStartY = null;
-      let swipeHandled = false;
-
+      // ไอแพด/มือถือ: ค่อยๆ ลากลงเพื่อแสดง / ปัดขึ้นเพื่อซ่อนแบบต่อเนื่อง 1:1 + ล็อกการเลื่อนหน้าจอหลัก
       document.addEventListener('touchstart', (e) => {
         lastInputType = 'touch';
         clearTimeout(idleTimer);
         document.body.classList.remove('idle');
 
         if (modalBackdrop.classList.contains('open') || e.touches.length !== 1) {
-          swipeStartX = null;
-          swipeStartY = null;
-          swipeHandled = false;
+          endControlsDrag(true);
           return;
         }
         if (e.target.closest('.theme-switch')) {
-          swipeStartX = null;
-          swipeStartY = null;
-          swipeHandled = false;
+          endControlsDrag(true);
           return;
         }
 
         const t = e.touches[0];
-        if (t.clientX >= window.innerWidth * 0.5) {
-          swipeStartX = t.clientX;
-          swipeStartY = t.clientY;
-          swipeHandled = false;
-        } else {
-          swipeStartX = null;
-          swipeStartY = null;
-          swipeHandled = false;
+        if (controlsProgress >= 0.1 || t.clientX >= window.innerWidth * 0.5) {
+          beginControlsCandidate(t.clientX, t.clientY, 'touch');
         }
       }, { passive: true });
 
@@ -2103,26 +2533,21 @@
           e.preventDefault();
         }
 
-        if (modalOpen || swipeStartY === null || swipeHandled || e.touches.length !== 1) return;
+        if (modalOpen || e.touches.length !== 1 || cSource !== 'touch') return;
 
         const t = e.touches[0];
-        const dx = t.clientX - swipeStartX;
-        const dy = t.clientY - swipeStartY;
-
-        if (Math.abs(dy) >= SWIPE_THRESHOLD && Math.abs(dy) > Math.abs(dx) * 1.2) {
-          setControlsVisible(dy > 0);
-          swipeHandled = true;
+        if (updateControlsDrag(t.clientX, t.clientY)) {
+          e.preventDefault();
         }
       }, { passive: false });
 
-      function endSwipe() {
-        swipeStartX = null;
-        swipeStartY = null;
-        swipeHandled = false;
-      }
+      document.addEventListener('touchend', () => {
+        if (cSource === 'touch') endControlsDrag(false);
+      }, { passive: true });
 
-      document.addEventListener('touchend', endSwipe, { passive: true });
-      document.addEventListener('touchcancel', endSwipe, { passive: true });
+      document.addEventListener('touchcancel', () => {
+        if (cSource === 'touch') endControlsDrag(true);
+      }, { passive: true });
 
       // เวลาประเทศไทย (กรุงเทพฯ UTC+7)
       function getPartsInBangkok(ms) {
@@ -2680,9 +3105,9 @@
         });
       }
 
-      // อัปเดตนาฬิกาหลักทีละช่องเฉพาะหลักที่เปลี่ยน เพื่อความนิ่งสนิท
+      // อัปเดตนาฬิกาหลัก — ชั่วโมง/นาทีเลื่อนแบบ iPhone StandBy พร้อมเฟด+เบลอ, วินาทีเปลี่ยนทันทีแบบเดิม
       let lastAriaTime = '';
-      function render() {
+      function render(skipAnimation = false) {
         const nowMs = Date.now();
         const nowSecEpoch = Math.floor(nowMs / 1000);
         const nowParts = getPartsInBangkok(nowMs);
@@ -2692,10 +3117,30 @@
 
         mainTimeEl.classList.toggle('no-seconds', !state.showSeconds);
 
-        if (h1El.textContent !== hStr[0]) h1El.textContent = hStr[0];
-        if (h2El.textContent !== hStr[1]) h2El.textContent = hStr[1];
-        if (m1El.textContent !== mStr[0]) m1El.textContent = mStr[0];
-        if (m2El.textContent !== mStr[1]) m2El.textContent = mStr[1];
+        if (!hasRenderedClock || skipAnimation) {
+          h1Roller.setInstant(hStr[0]);
+          h2Roller.setInstant(hStr[1]);
+          m1Roller.setInstant(mStr[0]);
+          m2Roller.setInstant(mStr[1]);
+          hasRenderedClock = true;
+        } else {
+          // ไล่จังหวะสั้นๆ จากหลักขวาไปซ้ายเมื่อเปลี่ยนพร้อมกันหลายหลัก (เช่น 17:59 → 18:00)
+          const order = [
+            { roller: m2Roller, ch: mStr[1] },
+            { roller: m1Roller, ch: mStr[0] },
+            { roller: h2Roller, ch: hStr[1] },
+            { roller: h1Roller, ch: hStr[0] }
+          ];
+          let changedCount = 0;
+          order.forEach(({ roller, ch }) => {
+            if (roller.getChar() !== ch) {
+              roller.rollTo(ch, changedCount * STANDBY_STAGGER_MS);
+              changedCount++;
+            }
+          });
+        }
+
+        // วินาทีแสดงแบบเดิม (เปลี่ยนตัวเลขทันที ไม่มีอนิเมชันเลื่อน)
         if (s1El.textContent !== sStr[0]) s1El.textContent = sStr[0];
         if (s2El.textContent !== sStr[1]) s2El.textContent = sStr[1];
 
@@ -2759,9 +3204,31 @@
         document.body.classList.toggle('state-warning', isWarning);
       }
 
+      // จัดจังหวะให้ตรงจุดเปลี่ยนวินาทีพอดี เพื่อให้วินาที :00 กับนาทีเลื่อนพร้อมกันเป๊ะ
+      function scheduleNextTick() {
+        clearTimeout(tickTimer);
+        const msToNextSec = 1000 - (Date.now() % 1000) + 4;
+        tickTimer = setTimeout(() => {
+          render(false);
+          scheduleNextTick();
+        }, msToNextSec);
+      }
+
       // เปิด-ปิดหน้าต่างตั้งเวลา
       function openModal() {
         if (themeAnimRaf) applyTheme(themeProgress >= 0.5 ? 'light' : 'dark', true);
+        if (controlsAnimRaf) {
+          cancelAnimationFrame(controlsAnimRaf);
+          controlsAnimRaf = null;
+        }
+        cDragging = false;
+        cGestureCandidate = false;
+        cSource = null;
+        clearControlsInline();
+        controlsEl.classList.remove('is-scrubbing', 'is-visible');
+        controlsVisible = false;
+        controlsProgress = 0;
+        controlsRubberY = 0;
 
         const nowSec = Math.floor(Date.now() / 1000);
         draftSlots = state.endTimestamps.map((ts) => {
@@ -2889,7 +3356,7 @@
 
         saveState();
         closeModal();
-        render();
+        render(true);
       });
 
       clearAllBtn.addEventListener('click', () => {
@@ -2899,7 +3366,7 @@
         warnChimedSet.clear();
         saveState();
         closeModal();
-        render();
+        render(true);
       });
 
       // ปุ่มเต็มจอแบบเฉพาะสัญลักษณ์ สลับไอคอนเข้า/ออก
@@ -2945,7 +3412,8 @@
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
           requestWakeLock();
-          render();
+          render(true);
+          scheduleNextTick();
         }
       });
 
@@ -2978,8 +3446,8 @@
       applyTheme(state.theme, false);
       updateFsButton();
       requestWakeLock();
-      render();
-      setInterval(render, 200);
+      render(true);
+      scheduleNextTick();
     })();
   </script>
 </body>
