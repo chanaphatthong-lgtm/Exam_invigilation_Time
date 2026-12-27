@@ -1920,8 +1920,8 @@
       }
     }
 
-    /* ปรับขนาดสัมผัสสำหรับไอแพด */
-    @media (pointer: coarse) and (min-width: 600px) {
+    /* ปรับขนาดสัมผัสสำหรับไอแพด (จำกัด min-height: 501px ไม่ให้ทับกับ iPhone แนวนอน) */
+    @media (pointer: coarse) and (min-width: 600px) and (min-height: 501px) {
       :root {
         --sw-w: 72px;
         --sw-h: 42px;
@@ -2035,23 +2035,27 @@
       }
     }
 
-    /* iPhone แนวนอน */
+    /* iPhone แนวนอน — ปรับกระชับครบจบในจอเดียวทั้งหน้าตั้งเวลาและการตั้งค่า */
     @media (max-height: 500px) and (orientation: landscape) {
       :root {
-        --modal-pad: 12px;
-        --modal-gap: 8px;
-        --card-pad: 10px;
-        --sw-w: 60px;
-        --sw-h: 34px;
-        --sw-thumb: 26px;
+        --modal-pad: 9px;
+        --modal-gap: 6px;
+        --card-pad: 7px;
+        --sw-w: 58px;
+        --sw-h: 32px;
+        --sw-thumb: 24px;
         --sw-pad: 3px;
-        --sw-icon: 14px;
+        --sw-icon: 13px;
+        --wheel-item-h: 28px;
+        --wheel-stage-h: calc(var(--wheel-item-h) * 5);
       }
+
+      /* แถบปุ่มมุมบนขวา */
       .controls {
-        top: max(8px, env(safe-area-inset-top));
+        top: max(6px, env(safe-area-inset-top));
         right: max(12px, env(safe-area-inset-right));
         gap: 5px;
-        padding: 4px;
+        padding: 3px;
       }
       .controls .btn-text {
         display: none;
@@ -2060,18 +2064,21 @@
         width: var(--sw-h);
         padding: 0;
       }
+      .glass-btn svg {
+        width: 16px;
+        height: 16px;
+      }
       .glass-btn .badge-count.has-items {
         position: absolute;
         top: -4px;
         right: -4px;
-        min-width: 17px;
-        height: 17px;
+        min-width: 16px;
+        height: 16px;
         padding: 0 4px;
-        font-size: 0.68rem;
+        font-size: 0.66rem;
       }
-      .modal-backdrop {
-        padding-top: max(54px, calc(env(safe-area-inset-top) + 48px));
-      }
+
+      /* พื้นที่นาฬิกาและโลโก้หลัก */
       .logo-banner {
         top: max(10px, calc(env(safe-area-inset-top) + 6px));
       }
@@ -2090,16 +2097,352 @@
       .preview-virtual-stage.preview-has-logos .preview-main-time {
         transform: translateY(6dvh);
       }
-      .modal,
-      .modal.modal-settings-wide {
-        border-radius: 22px;
-        max-width: min(760px, calc(100% - 10px));
+
+      /* กรอบหน้าต่าง Modal ทั้ง 2 หน้า */
+      .modal-backdrop {
+        padding:
+          max(50px, calc(env(safe-area-inset-top) + 46px))
+          max(12px, env(safe-area-inset-right))
+          max(8px, env(safe-area-inset-bottom))
+          max(12px, env(safe-area-inset-left));
       }
-      .preview-viewport {
-        min-height: 150px;
+      .modal {
+        border-radius: 20px;
+        padding: 9px 14px;
+        max-width: min(740px, 100%);
+        max-height: 100%;
+      }
+      .modal.modal-settings-wide {
+        padding: 9px 14px;
+        max-width: min(780px, 100%);
+      }
+
+      /* ส่วนหัวหน้าต่าง */
+      .modal-header {
+        margin-bottom: 6px;
+        gap: 8px;
+      }
+      .modal-header h2 {
+        font-size: 1.04rem;
+        line-height: 1.15;
+      }
+      .header-actions {
+        gap: 6px;
+      }
+      .clear-all-pill {
+        height: 24px;
+        padding: 0 10px;
+        font-size: 0.74rem;
+      }
+      .close-btn {
+        width: 24px;
+        height: 24px;
+      }
+      .close-btn svg {
+        width: 13px;
+        height: 13px;
+      }
+
+      /* แถบ 4 รอบในหน้าตั้งเวลา */
+      .slots-bar {
+        gap: 6px;
+        margin-bottom: 6px;
       }
       .slot-card {
-        height: 58px;
+        height: 42px;
+        padding: 0 6px;
+        border-radius: 12px;
+        gap: 0;
+      }
+      .slot-card-label {
+        height: 14px;
+        line-height: 14px;
+        font-size: 0.7rem;
+      }
+      .slot-card-time {
+        height: 20px;
+        line-height: 20px;
+        font-size: 0.98rem;
+      }
+      .slot-card.is-empty .slot-card-time {
+        font-size: 0.78rem;
+      }
+      .slot-card-clear {
+        width: 16px;
+        height: 16px;
+        top: 4px;
+        right: 4px;
+      }
+
+      /* คอลัมน์ทั้ง 2 หน้า */
+      .modal-grid {
+        gap: 8px;
+      }
+      .modal-grid.settings-grid {
+        grid-template-columns: 1.32fr 0.68fr;
+        gap: 8px;
+      }
+      .panel-col {
+        gap: 6px;
+      }
+
+      /* วงล้อเลือกเวลา (หน้าตั้งเวลา) */
+      .picker-card {
+        border-radius: 15px;
+        padding: 7px 10px;
+        gap: 3px;
+      }
+      .picker-header {
+        height: 24px;
+      }
+      .picker-title {
+        font-size: 0.8rem;
+      }
+      .slot-action-pill {
+        height: 22px;
+        padding: 0 9px;
+        font-size: 0.72rem;
+      }
+      .slot-action-pill.compact {
+        height: 20px;
+        padding: 0 7px;
+        font-size: 0.66rem;
+      }
+      .wheel-headings {
+        font-size: 0.68rem;
+        line-height: 1.1;
+        padding: 0 6px;
+      }
+      .wheel-stage {
+        border-radius: 12px;
+        padding: 0 6px;
+      }
+      .wheel-lens {
+        left: 6px;
+        right: 6px;
+        border-radius: 9px;
+      }
+      .wheel-colon,
+      .wheel-item,
+      .wheel-direct-input {
+        font-size: 1.1rem;
+      }
+      .wheel-direct-input {
+        border-radius: 9px;
+      }
+
+      /* รายการตั้งค่าฝั่งขวาหน้าตั้งเวลา */
+      .settings-group {
+        border-radius: 15px;
+      }
+      .setting-row {
+        min-height: 40px;
+        padding: 5px 11px;
+        gap: 8px;
+        font-size: 0.82rem;
+      }
+      .setting-lead {
+        gap: 7px;
+      }
+      .setting-icon {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+      }
+      .setting-icon svg {
+        width: 13px;
+        height: 13px;
+      }
+      .stepper {
+        padding: 2px;
+      }
+      .stepper-btn {
+        width: 22px;
+        height: 22px;
+        font-size: 0.92rem;
+      }
+      .stepper input[type="number"] {
+        width: 30px;
+        font-size: 0.86rem;
+      }
+      .stepper-unit {
+        font-size: 0.76rem;
+        padding-right: 3px;
+      }
+      .ios-toggle {
+        width: 44px;
+        height: 24px;
+      }
+      .ios-toggle-slider::before {
+        width: 18px;
+        height: 18px;
+      }
+      .ios-toggle input:checked + .ios-toggle-slider::before {
+        transform: translateX(20px);
+      }
+
+      /* หน้าการตั้งค่า — พรีวิว + สวิตช์ + สไลเดอร์ */
+      .preview-area {
+        flex: 0 0 auto;
+        gap: 3px;
+      }
+      .preview-header {
+        gap: 6px;
+        flex-wrap: nowrap;
+      }
+      .preview-title-wrap {
+        font-size: 0.76rem;
+        gap: 5px;
+        white-space: nowrap;
+      }
+      .preview-ratio-tag {
+        font-size: 0.64rem;
+        padding: 1px 6px;
+      }
+      .size-status-pill {
+        font-size: 0.66rem;
+        padding: 1px 7px;
+        gap: 4px;
+      }
+      .size-status-pill::before {
+        width: 5px;
+        height: 5px;
+      }
+      .preview-viewport {
+        flex: 0 0 118px;
+        height: 118px;
+        min-height: 110px;
+        max-height: 126px;
+      }
+      .preview-screen-frame {
+        border-radius: 11px;
+        border-width: 1px;
+      }
+      .preview-footer-note {
+        font-size: 0.66rem;
+        line-height: 1.15;
+      }
+
+      .settings-group.compact-settings .setting-row {
+        min-height: 32px;
+        padding: 3px 10px;
+        font-size: 0.76rem;
+      }
+      .settings-group.compact-settings .setting-icon {
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+      }
+      .settings-group.compact-settings .setting-icon svg {
+        width: 11px;
+        height: 11px;
+      }
+      .settings-group.compact-settings .ios-toggle {
+        width: 40px;
+        height: 22px;
+      }
+      .settings-group.compact-settings .ios-toggle-slider::before {
+        width: 16px;
+        height: 16px;
+      }
+      .settings-group.compact-settings .ios-toggle input:checked + .ios-toggle-slider::before {
+        transform: translateX(18px);
+      }
+      .settings-group.compact-settings .setting-row.slider-row {
+        min-height: 44px;
+        padding: 4px 10px 6px;
+        gap: 4px;
+      }
+      .slider-row-top {
+        flex-wrap: nowrap;
+      }
+      .slider-controls-right {
+        gap: 4px;
+      }
+      .slider-value-pill {
+        font-size: 0.68rem;
+        padding: 1px 6px;
+        min-width: 42px;
+      }
+      .glass-range {
+        height: 4px;
+      }
+      .glass-range::-webkit-slider-thumb {
+        width: 16px;
+        height: 16px;
+      }
+      .glass-range::-moz-range-thumb {
+        width: 16px;
+        height: 16px;
+      }
+
+      /* หน้าการตั้งค่า — กล่องอัปโหลดและตารางโลโก้ */
+      .upload-card {
+        border-radius: 15px;
+        padding: 7px 9px;
+        gap: 5px;
+      }
+      .upload-dropzone {
+        padding: 6px 8px;
+        gap: 2px;
+        border-radius: 11px;
+      }
+      .upload-icon-circle {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        margin-bottom: 0;
+      }
+      .upload-icon-circle svg {
+        width: 13px;
+        height: 13px;
+      }
+      .upload-title {
+        font-size: 0.78rem;
+        line-height: 1.2;
+      }
+      .upload-hint {
+        font-size: 0.64rem;
+        line-height: 1.2;
+      }
+      .upload-status {
+        font-size: 0.66rem;
+        padding: 3px 6px;
+        border-radius: 8px;
+      }
+      .logo-list-header {
+        font-size: 0.68rem;
+        line-height: 1.1;
+      }
+      .logo-list-count {
+        font-size: 0.66rem;
+      }
+      .logo-grid {
+        gap: 5px;
+      }
+      .logo-thumb-card {
+        height: 36px;
+        padding: 3px;
+        border-radius: 9px;
+      }
+      .logo-delete-btn {
+        width: 17px;
+        height: 17px;
+        top: -5px;
+        right: -5px;
+      }
+
+      /* ปุ่มหลักสีเขียว ("บันทึก" / "เสร็จสิ้น") */
+      .btn-primary {
+        height: 36px;
+        min-height: 36px;
+        padding: 0 14px;
+        font-size: 0.88rem;
+        gap: 6px;
+      }
+      .btn-primary svg {
+        width: 15px;
+        height: 15px;
       }
     }
   </style>
@@ -2560,7 +2903,12 @@
       const MAX_LOGOS = 6;
       const MIN_LOGO_SIZE = 24;
       const MAX_LOGO_SIZE = 220;
-      const ITEM_H = 38;
+
+      // อ่านความสูงแถววงล้อจาก CSS Variable แบบไดนามิก (38px ปกติ / 28px บน iPhone แนวนอน)
+      function getWheelItemH() {
+        const val = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--wheel-item-h'));
+        return Number.isFinite(val) && val > 0 ? val : 38;
+      }
 
       // เวลารอตอนพิมพ์ตัวเลขในช่องเลือกเวลา (มิลลิวินาที)
       const DIRECT_EDIT_ONE_DIGIT_MS = 2500;
@@ -3012,9 +3360,9 @@
 
       function updatePreviewScale() {
         const vw = Math.max(320, window.innerWidth || 1280);
-        const vh = Math.max(320, window.innerHeight || 720);
-        const boxW = Math.max(160, (previewViewportEl.clientWidth || 520) - 4);
-        const boxH = Math.max(140, (previewViewportEl.clientHeight || 268) - 4);
+        const vh = Math.max(240, window.innerHeight || 720);
+        const boxW = Math.max(120, (previewViewportEl.clientWidth || 520) - 4);
+        const boxH = Math.max(80, (previewViewportEl.clientHeight || 268) - 4);
 
         const scale = Math.min(boxW / vw, boxH / vh);
         const frameW = Math.round(vw * scale);
@@ -3207,7 +3555,7 @@
       }
 
       function autoFitLogoSize() {
-        const vh = Math.max(320, window.innerHeight || 720);
+        const vh = Math.max(240, window.innerHeight || 720);
         const vw = Math.max(320, window.innerWidth || 1280);
         const targetRatio = vw >= vh ? 0.115 : 0.095;
         let ideal = Math.round((vh * targetRatio) / 2) * 2;
@@ -3366,13 +3714,6 @@
         showLogoStatus('');
         saveLogoState();
         renderLogos();
-      });
-
-      window.addEventListener('resize', () => {
-        if (appSettingsBackdrop.classList.contains('open')) {
-          updatePreviewScale();
-          requestAnimationFrame(evaluatePreviewBalance);
-        }
       });
 
       /* =====================================================================
@@ -4194,7 +4535,7 @@
       }
 
       /* =====================================================================
-       * วงล้อเลื่อนเวลาแบบ iOS + พิมพ์ตัวเลข
+       * วงล้อเลื่อนเวลาแบบ iOS + พิมพ์ตัวเลข (รองรับความสูงแถวไดนามิก)
        * ===================================================================== */
       function createWheelPicker(slotWrapEl, scrollEl, trackEl, inputEl, count, cycles, onUserSelect, onTabNext) {
         const CYCLES = cycles;
@@ -4231,6 +4572,7 @@
 
         const api = {
           value: 0,
+          lastItemH: getWheelItemH(),
           editing: false,
           isAnimating: false,
           suppressUntil: 0,
@@ -4242,7 +4584,8 @@
           ignoreNextClick: false,
 
           updateVisuals() {
-            const center = scrollEl.scrollTop / ITEM_H;
+            const itemH = getWheelItemH();
+            const center = scrollEl.scrollTop / itemH;
             const nearest = Math.round(center);
             const nextStart = Math.max(0, nearest - 3);
             const nextEnd = Math.min(total - 1, nearest + 3);
@@ -4275,6 +4618,18 @@
             styledEnd = nextEnd;
           },
 
+          syncLayout() {
+            const itemH = getWheelItemH();
+            if (api.lastItemH === itemH) return;
+            api.lastItemH = itemH;
+            if (!api.editing && !api.isDragging) {
+              api.cancelAnimation();
+              api.suppressUntil = Date.now() + 120;
+              scrollEl.scrollTop = (MID_CYCLE * count + api.value) * itemH;
+              api.updateVisuals();
+            }
+          },
+
           cancelAnimation() {
             if (api.animRafId) {
               cancelAnimationFrame(api.animRafId);
@@ -4289,20 +4644,22 @@
           recenterIfNeeded(forceImmediate = false) {
             if (api.isAnimating) return;
             if (!forceImmediate && api.isDragging) return;
-            const snapped = Math.round(scrollEl.scrollTop / ITEM_H);
+            const itemH = getWheelItemH();
+            const snapped = Math.round(scrollEl.scrollTop / itemH);
             const normalized = ((snapped % count) + count) % count;
             const lowBound = forceImmediate ? count : count * 2;
             const highBound = forceImmediate ? count * (CYCLES - 1) : count * (CYCLES - 2);
             if (snapped < lowBound || snapped >= highBound) {
               api.suppressUntil = Date.now() + 90;
-              scrollEl.scrollTop = (MID_CYCLE * count + normalized) * ITEM_H;
+              scrollEl.scrollTop = (MID_CYCLE * count + normalized) * itemH;
               api.updateVisuals();
             }
           },
 
           getShortestTargetIndex(val) {
+            const itemH = getWheelItemH();
             const normalized = ((val % count) + count) % count;
-            const currentIdx = scrollEl.scrollTop / ITEM_H;
+            const currentIdx = scrollEl.scrollTop / itemH;
             let bestIdx = MID_CYCLE * count + normalized;
             let bestDist = Infinity;
 
@@ -4321,8 +4678,10 @@
             api.cancelAnimation();
             clearTimeout(api.settleTimer);
 
+            const itemH = getWheelItemH();
+            api.lastItemH = itemH;
             const startTop = scrollEl.scrollTop;
-            const endTop = targetIdx * ITEM_H;
+            const endTop = targetIdx * itemH;
             const distPx = Math.abs(endTop - startTop);
             const finalVal = ((targetIdx % count) + count) % count;
 
@@ -4338,7 +4697,7 @@
               return;
             }
 
-            const distItems = distPx / ITEM_H;
+            const distItems = distPx / itemH;
             const duration = Math.min(600, Math.max(200, 165 + distItems * 24));
             const startTime = performance.now();
 
@@ -4374,10 +4733,12 @@
               const targetIdx = api.getShortestTargetIndex(normalized);
               api.animateToIndex(targetIdx, false);
             } else {
+              const itemH = getWheelItemH();
+              api.lastItemH = itemH;
               api.cancelAnimation();
               api.value = normalized;
               api.suppressUntil = Date.now() + 120;
-              scrollEl.scrollTop = (MID_CYCLE * count + normalized) * ITEM_H;
+              scrollEl.scrollTop = (MID_CYCLE * count + normalized) * itemH;
               api.updateVisuals();
             }
           },
@@ -4503,7 +4864,8 @@
 
           api.updateVisuals();
 
-          const snapped = Math.round(scrollEl.scrollTop / ITEM_H);
+          const itemH = getWheelItemH();
+          const snapped = Math.round(scrollEl.scrollTop / itemH);
           const normalized = ((snapped % count) + count) % count;
           if (normalized !== api.value) {
             api.value = normalized;
@@ -4551,7 +4913,8 @@
           if (api.dragMoved) {
             api.ignoreNextClick = true;
             setTimeout(() => { api.ignoreNextClick = false; }, 120);
-            const targetIdx = Math.round(scrollEl.scrollTop / ITEM_H);
+            const itemH = getWheelItemH();
+            const targetIdx = Math.round(scrollEl.scrollTop / itemH);
             api.animateToIndex(targetIdx, true);
           }
         });
@@ -4562,8 +4925,9 @@
             api.ignoreNextClick = false;
             return;
           }
+          const itemH = getWheelItemH();
           const itemEl = e.target.closest('.wheel-item');
-          const centerIdx = Math.round(scrollEl.scrollTop / ITEM_H);
+          const centerIdx = Math.round(scrollEl.scrollTop / itemH);
 
           if (itemEl) {
             const clickedIdx = Number(itemEl.dataset.idx);
@@ -4575,7 +4939,7 @@
           } else {
             const rect = scrollEl.getBoundingClientRect();
             const relY = e.clientY - rect.top;
-            if (Math.abs(relY - rect.height / 2) <= ITEM_H * 0.55) {
+            if (Math.abs(relY - rect.height / 2) <= itemH * 0.55) {
               api.openDirectEdit();
             }
           }
@@ -4585,8 +4949,9 @@
           if (api.editing) return;
           if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
             e.preventDefault();
+            const itemH = getWheelItemH();
             const delta = e.key === 'ArrowUp' ? -1 : 1;
-            const currentIdx = Math.round(scrollEl.scrollTop / ITEM_H);
+            const currentIdx = Math.round(scrollEl.scrollTop / itemH);
             api.animateToIndex(currentIdx + delta, true);
           } else if (e.key === 'Enter') {
             e.preventDefault();
@@ -4621,6 +4986,22 @@
         () => applyWheelToActiveSlot(),
         null
       );
+
+      function handleViewportResize() {
+        if (modalBackdrop.classList.contains('open')) {
+          hourWheel.syncLayout();
+          minuteWheel.syncLayout();
+        }
+        if (appSettingsBackdrop.classList.contains('open')) {
+          updatePreviewScale();
+          requestAnimationFrame(evaluatePreviewBalance);
+        }
+      }
+
+      window.addEventListener('resize', handleViewportResize);
+      window.addEventListener('orientationchange', () => {
+        setTimeout(handleViewportResize, 120);
+      });
 
       function applyWheelToActiveSlot() {
         draftSlots[activeSlot] = { hh: hourWheel.value, mm: minuteWheel.value };
